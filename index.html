@@ -203,6 +203,10 @@
       { id: 'fav-couple', label: 'Fav Couple', icon: '❤️‍🔥' },
       { id: 'red-flags', label: 'Red Flags', icon: '🚩' },
       { id: 'tropes', label: 'Tropes', icon: '🥀' },
+      { id: 'made-me-cry', label: 'Made Me Cry', icon: '💧' },
+      { id: 'bucket-list', label: 'Bucket List', icon: '🖤' },
+      { id: 'spice-darkness', label: 'Spice & Dark', icon: '🌶️' },
+      { id: 'villains', label: 'Villains', icon: '🗡️' },
       { id: 'studio', label: 'Stickers', icon: '🪄' },
       { id: 'wrapped', label: 'Year Wrapped', icon: '🌙' },
     ];
@@ -293,6 +297,25 @@
         totalRead: '', favBook: '', favAuthor: '', favTrope: '', favCouple: '',
         spiciest: '', bestTwist: '', mostUnforgettable: '', notes: '',
       },
+      madeMeCry: {
+        rows: Array.from({ length: 15 }, (_, i) => ({ id: 'cry-' + i, title: '', author: '', why: '', tears: 0 })),
+        feels: { 'Bawled my eyes out': false, 'Ugly cried': false, 'Sobbing in public': false, 'Tears on every page': false, 'Emotional damage': false, 'Still not over it': false },
+        hitHardest: '',
+        momentBrokeMe: '',
+        quoteCry: '',
+        neverForget: '',
+      },
+      bucketList: {
+        booksToRead: [],
+        tropesMore: '',
+        bookBoyfriends: [],
+        thingsWanted: { 'Possessive MMC': true, 'Morally grey / villain MMC': true, 'Touch her and die': true },
+        subgenres: { Mafia: false, Bratva: false, Biker: false, Bully: false, 'Enemies to Lovers': true, 'Captured / Captor': false, Revenge: false, Stalker: false, Stepbrother: false, 'Teacher / Student': false, Forbidden: false, Sports: false, 'Dark Academia': false, 'Reverse Harem': false, Apocalypse: false },
+        favorites: Array.from({ length: 10 }, () => ''),
+        buyNoMatterWhat: [],
+      },
+      spiceDarkness: Array.from({ length: 10 }, (_, i) => ({ id: 'sd-' + i, title: '', author: '', spice: 0, darkness: 0, rating: 0 })),
+      villains: Array.from({ length: 6 }, (_, i) => ({ id: 'v-' + i, name: '', book: '', redFlag: '', whyChoose: '' })),
     };
 
     function loadData() {
@@ -1161,6 +1184,312 @@
       );
     }
 
+
+    /* ---------------- BOOKS THAT MADE ME CRY ---------------- */
+    function MadeMeCryView({ data, setData }) {
+      const mc = data.madeMeCry || DEFAULT_DATA.madeMeCry;
+      const rows = mc.rows || DEFAULT_DATA.madeMeCry.rows;
+      const upd = (patch) => setData((p) => ({ ...p, madeMeCry: { ...(p.madeMeCry || DEFAULT_DATA.madeMeCry), ...patch } }));
+      const updRow = (id, patch) => upd({ rows: rows.map((r) => r.id === id ? { ...r, ...patch } : r) });
+      const feelOpts = ['Bawled my eyes out', 'Ugly cried', 'Sobbing in public', 'Tears on every page', 'Emotional damage', 'Still not over it'];
+
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Books That Made Me Cry</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Some stories break you. The best ones stay with you forever.</p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 font-sans text-xs">
+            <GrimoireCard title="Emotional Log" className="lg:col-span-3 overflow-x-auto">
+              <div className="min-w-[540px] space-y-1.5">
+                <div className="grid grid-cols-12 gap-1.5 font-cinzel text-[10px] uppercase text-[#E2C285] pb-1 border-b border-[#E2C285]/30">
+                  <div className="col-span-1">#</div>
+                  <div className="col-span-3">Book Title</div>
+                  <div className="col-span-2">Author</div>
+                  <div className="col-span-3">Why It Made Me Cry</div>
+                  <div className="col-span-3 text-center">Tears Level</div>
+                </div>
+                {rows.map((r, i) => (
+                  <div key={r.id} className="grid grid-cols-12 gap-1.5 items-center py-0.5 border-b border-[#5A3040]/40">
+                    <div className="col-span-1 text-[#E2C285] font-cinzel text-[11px]">{i + 1}.</div>
+                    <input value={r.title} onChange={(e) => updRow(r.id, { title: e.target.value })} placeholder="Title…"
+                      className="col-span-3 bg-transparent text-[#F7EFE6] focus:outline-none px-1 py-0.5" />
+                    <input value={r.author} onChange={(e) => updRow(r.id, { author: e.target.value })} placeholder="Author…"
+                      className="col-span-2 bg-transparent text-[#E0A8B4] focus:outline-none px-1 py-0.5" />
+                    <input value={r.why} onChange={(e) => updRow(r.id, { why: e.target.value })} placeholder="Reason…"
+                      className="col-span-3 bg-transparent text-[#F7EFE6] focus:outline-none px-1 py-0.5" />
+                    <div className="col-span-3 flex justify-center gap-0.5">
+                      {[1,2,3,4,5].map((n) => (
+                        <button key={n} type="button" onClick={() => updRow(r.id, { tears: r.tears === n ? 0 : n })}
+                          className={`text-sm ${n <= (r.tears || 0) ? 'opacity-100' : 'opacity-25'}`}>💧</button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </GrimoireCard>
+            <div className="parchment-panel rounded-xl p-4 space-y-3">
+              <div>
+                <div className="font-cinzel font-bold uppercase tracking-wider text-[11px] mb-2">The Feels Were Real</div>
+                <div className="space-y-1.5">
+                  {feelOpts.map((opt) => (
+                    <label key={opt} className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={!!mc.feels?.[opt]}
+                        onChange={() => upd({ feels: { ...(mc.feels || {}), [opt]: !mc.feels?.[opt] } })}
+                        className="accent-[#7B1E32]" />
+                      <span>{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="font-cinzel font-bold uppercase tracking-wider text-[10px] mb-1">What Hit Me The Hardest?</div>
+                <textarea rows={4} value={mc.hitHardest || ''} onChange={(e) => upd({ hitHardest: e.target.value })}
+                  className="w-full bg-white/70 border border-[#C9A96E] rounded p-2 text-[#23191A]" />
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <GrimoireCard title="The Moment That Broke Me">
+              <textarea rows={3} value={mc.momentBrokeMe || ''} onChange={(e) => upd({ momentBrokeMe: e.target.value })}
+                className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+            <GrimoireCard title="A Quote That Made Me Cry">
+              <textarea rows={3} value={mc.quoteCry || ''} onChange={(e) => upd({ quoteCry: e.target.value })}
+                placeholder="“…”" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 font-caveat text-base text-[#E2C285]" />
+            </GrimoireCard>
+            <GrimoireCard title="I’ll Never Forget This Book Because">
+              <textarea rows={3} value={mc.neverForget || ''} onChange={(e) => upd({ neverForget: e.target.value })}
+                className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- MY DARK ROMANCE BUCKET LIST ---------------- */
+    function BucketListView({ data, setData }) {
+      const bl = data.bucketList || DEFAULT_DATA.bucketList;
+      const upd = (patch) => setData((p) => ({ ...p, bucketList: { ...(p.bucketList || DEFAULT_DATA.bucketList), ...patch } }));
+      const [newInputs, setNewInputs] = useState({ booksToRead: '', bookBoyfriends: '', buyNoMatterWhat: '' });
+
+      const addItem = (key, e) => {
+        e.preventDefault();
+        const val = (newInputs[key] || '').trim();
+        if (!val) return;
+        upd({ [key]: [{ id: key + '-' + Date.now(), text: val, done: false }, ...(bl[key] || [])] });
+        setNewInputs({ ...newInputs, [key]: '' });
+      };
+      const toggleItem = (key, id) => upd({ [key]: (bl[key] || []).map((it) => it.id === id ? { ...it, done: !it.done } : it) });
+
+      const thingsList = ['Possessive MMC', 'Morally grey / villain MMC', 'Touch her and die', 'Forced proximity', 'Secret society', 'Stalker / obsession', 'Age gap', 'Why choose', 'Dark pasts', 'Smut that wrecks me'];
+      const subgenreList = ['Mafia', 'Bratva', 'Biker', 'Bully', 'Enemies to Lovers', 'Captured / Captor', 'Revenge', 'Stalker', 'Stepbrother', 'Teacher / Student', 'Forbidden', 'Sports', 'Dark Academia', 'Reverse Harem', 'Apocalypse'];
+      const favs = Array.isArray(bl.favorites) && bl.favorites.length === 10 ? bl.favorites : Array.from({ length: 10 }, () => '');
+
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">My Dark Romance Bucket List</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Because obsession, chaos, and morally grey men live here.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <GrimoireCard title="Books I Need To Read">
+              <ul className="space-y-1.5 mb-2 min-h-[90px]">
+                {(bl.booksToRead || []).map((it) => (
+                  <li key={it.id} className="flex items-center gap-2">
+                    <input type="checkbox" checked={!!it.done} onChange={() => toggleItem('booksToRead', it.id)} className="accent-[#7B1E32]" />
+                    <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={(e) => addItem('booksToRead', e)} className="flex gap-1.5">
+                <input value={newInputs.booksToRead} onChange={(e) => setNewInputs({ ...newInputs, booksToRead: e.target.value })}
+                  placeholder="Add book…" className="flex-1 bg-[#110A10] border border-[#5A3040] rounded px-2 py-1 text-[#F7EFE6]" />
+                <button type="submit" className="px-2.5 py-1 rounded bg-[#7B1E32] border border-[#E2C285] text-white">+</button>
+              </form>
+            </GrimoireCard>
+            <GrimoireCard title="Tropes I Need More Of">
+              <textarea rows={6} value={bl.tropesMore || ''} onChange={(e) => upd({ tropesMore: e.target.value })}
+                placeholder="List tropes you’re craving…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+            <GrimoireCard title="Book Boyfriends I Want To Meet">
+              <ul className="space-y-1.5 mb-2 min-h-[90px]">
+                {(bl.bookBoyfriends || []).map((it) => (
+                  <li key={it.id} className="flex items-center gap-2">
+                    <input type="checkbox" checked={!!it.done} onChange={() => toggleItem('bookBoyfriends', it.id)} className="accent-[#7B1E32]" />
+                    <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={(e) => addItem('bookBoyfriends', e)} className="flex gap-1.5">
+                <input value={newInputs.bookBoyfriends} onChange={(e) => setNewInputs({ ...newInputs, bookBoyfriends: e.target.value })}
+                  placeholder="Add name…" className="flex-1 bg-[#110A10] border border-[#5A3040] rounded px-2 py-1 text-[#F7EFE6]" />
+                <button type="submit" className="px-2.5 py-1 rounded bg-[#7B1E32] border border-[#E2C285] text-white">+</button>
+              </form>
+            </GrimoireCard>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <div className="parchment-panel rounded-xl p-4 space-y-1.5">
+              <div className="font-cinzel font-bold uppercase tracking-wider text-[11px] mb-2">Things I Want In A Dark Romance</div>
+              {thingsList.map((t) => (
+                <label key={t} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={!!bl.thingsWanted?.[t]}
+                    onChange={() => upd({ thingsWanted: { ...(bl.thingsWanted || {}), [t]: !bl.thingsWanted?.[t] } })} className="accent-[#7B1E32]" />
+                  <span>{t}</span>
+                </label>
+              ))}
+            </div>
+            <div className="parchment-panel rounded-xl p-4 space-y-1.5">
+              <div className="font-cinzel font-bold uppercase tracking-wider text-[11px] mb-2">Subgenres To Explore</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {subgenreList.map((s) => (
+                  <label key={s} className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                    <input type="checkbox" checked={!!bl.subgenres?.[s]}
+                      onChange={() => upd({ subgenres: { ...(bl.subgenres || {}), [s]: !bl.subgenres?.[s] } })} className="accent-[#7B1E32]" />
+                    <span>{s}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <GrimoireCard title="Favorite Dark Romance Reads (Top 10)">
+              <div className="space-y-1">
+                {favs.map((val, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="text-[#E2C285] font-cinzel text-[10px] w-4">{idx + 1}.</span>
+                    <input value={val} onChange={(e) => {
+                      const next = [...favs]; next[idx] = e.target.value; upd({ favorites: next });
+                    }} placeholder="Book title…" className="flex-1 bg-transparent border-b border-[#5A3040]/60 py-0.5 text-[#F7EFE6] focus:outline-none" />
+                  </div>
+                ))}
+              </div>
+            </GrimoireCard>
+          </div>
+          <GrimoireCard title="Books I’ll Buy No Matter What" className="font-sans text-xs">
+            <ul className="space-y-1.5 mb-2 flex flex-wrap gap-3">
+              {(bl.buyNoMatterWhat || []).map((it) => (
+                <li key={it.id} className="flex items-center gap-1.5 bg-[#110A10] border border-[#5A3040] rounded-full px-3 py-1">
+                  <input type="checkbox" checked={!!it.done} onChange={() => toggleItem('buyNoMatterWhat', it.id)} className="accent-[#7B1E32]" />
+                  <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                </li>
+              ))}
+            </ul>
+            <form onSubmit={(e) => addItem('buyNoMatterWhat', e)} className="flex gap-2 max-w-md">
+              <input value={newInputs.buyNoMatterWhat} onChange={(e) => setNewInputs({ ...newInputs, buyNoMatterWhat: e.target.value })}
+                placeholder="Add auto-buy title or author…" className="flex-1 bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+              <button type="submit" className="px-3 py-1.5 rounded bg-[#7B1E32] border border-[#E2C285] text-white">Add</button>
+            </form>
+          </GrimoireCard>
+        </div>
+      );
+    }
+
+    /* ---------------- SPICE & DARKNESS TRACKER ---------------- */
+    function SpiceDarknessView({ data, setData }) {
+      const rows = data.spiceDarkness || DEFAULT_DATA.spiceDarkness;
+      const updRow = (id, patch) => setData((p) => ({
+        ...p,
+        spiceDarkness: (p.spiceDarkness || DEFAULT_DATA.spiceDarkness).map((r) => r.id === id ? { ...r, ...patch } : r),
+      }));
+      const addRow = () => setData((p) => ({
+        ...p,
+        spiceDarkness: [...(p.spiceDarkness || DEFAULT_DATA.spiceDarkness), { id: 'sd-' + Date.now(), title: '', author: '', spice: 0, darkness: 0, rating: 0 }],
+      }));
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/35 pb-3">
+            <div>
+              <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Spice & Darkness</h2>
+              <p className="text-xs font-sans italic text-[#E0A8B4]">How dark, how hot?</p>
+            </div>
+            <button type="button" onClick={addRow} className="px-3 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-xs font-sans text-white">+ Add Book Row</button>
+          </div>
+          <GrimoireCard title="Spice • Darkness • Rating Log" className="overflow-x-auto font-sans text-xs">
+            <div className="min-w-[660px] space-y-2">
+              <div className="grid grid-cols-12 gap-2 font-cinzel text-[10px] uppercase text-[#E2C285] pb-1.5 border-b border-[#E2C285]/30">
+                <div className="col-span-1">#</div>
+                <div className="col-span-3">Book Title</div>
+                <div className="col-span-2">Author</div>
+                <div className="col-span-2 text-center">Spice (🌶️)</div>
+                <div className="col-span-2 text-center">Darkness (💀)</div>
+                <div className="col-span-2 text-center">Rating (★)</div>
+              </div>
+              {rows.map((r, i) => (
+                <div key={r.id} className="grid grid-cols-12 gap-2 items-center py-1 border-b border-[#5A3040]/40">
+                  <div className="col-span-1 text-[#E2C285] font-cinzel">{i + 1}.</div>
+                  <input value={r.title} onChange={(e) => updRow(r.id, { title: e.target.value })} placeholder="Book title…"
+                    className="col-span-3 bg-transparent text-[#F7EFE6] focus:outline-none px-1 py-0.5" />
+                  <input value={r.author} onChange={(e) => updRow(r.id, { author: e.target.value })} placeholder="Author…"
+                    className="col-span-2 bg-transparent text-[#E0A8B4] focus:outline-none px-1 py-0.5" />
+                  <div className="col-span-2 flex justify-center gap-0.5">
+                    {[1,2,3,4,5].map((n) => (
+                      <button key={n} type="button" onClick={() => updRow(r.id, { spice: r.spice === n ? 0 : n })}
+                        className={`text-sm ${n <= (r.spice || 0) ? 'opacity-100' : 'opacity-25'}`}>🌶️</button>
+                    ))}
+                  </div>
+                  <div className="col-span-2 flex justify-center gap-0.5">
+                    {[1,2,3,4,5].map((n) => (
+                      <button key={n} type="button" onClick={() => updRow(r.id, { darkness: r.darkness === n ? 0 : n })}
+                        className={`text-sm ${n <= (r.darkness || 0) ? 'opacity-100' : 'opacity-25'}`}>💀</button>
+                    ))}
+                  </div>
+                  <div className="col-span-2 flex justify-center gap-0.5">
+                    {[1,2,3,4,5].map((n) => (
+                      <button key={n} type="button" onClick={() => updRow(r.id, { rating: r.rating === n ? 0 : n })}
+                        className={`text-sm ${n <= (r.rating || 0) ? 'text-[#E2C285]' : 'text-[#5A3040]'}`}>★</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </GrimoireCard>
+        </div>
+      );
+    }
+
+    /* ---------------- VILLAINS I'D CHOOSE ---------------- */
+    function VillainsView({ data, setData }) {
+      const villains = data.villains || DEFAULT_DATA.villains;
+      const upd = (id, patch) => setData((p) => ({
+        ...p,
+        villains: (p.villains || DEFAULT_DATA.villains).map((v) => v.id === id ? { ...v, ...patch } : v),
+      }));
+      const addVillain = () => setData((p) => ({
+        ...p,
+        villains: [...(p.villains || DEFAULT_DATA.villains), { id: 'v-' + Date.now(), name: '', book: '', redFlag: '', whyChoose: '' }],
+      }));
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/35 pb-3">
+            <div>
+              <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Villains I’d Choose</h2>
+              <p className="font-greatvibes text-3xl text-[#C84B66]">Morally grey men</p>
+            </div>
+            <button type="button" onClick={addVillain} className="px-3 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-xs font-sans text-white">+ Add Villain</button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-sans text-xs">
+            {villains.map((v) => (
+              <div key={v.id} className="parchment-panel rounded-2xl p-4 space-y-2">
+                <div className="text-center font-cinzel text-xs font-bold text-[#7B1E32]">🗡️</div>
+                <input value={v.name} onChange={(e) => upd(v.id, { name: e.target.value })} placeholder="Name…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-1 font-semibold focus:outline-none" />
+                <input value={v.book} onChange={(e) => upd(v.id, { book: e.target.value })} placeholder="Book…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-1 focus:outline-none" />
+                <input value={v.redFlag} onChange={(e) => upd(v.id, { redFlag: e.target.value })} placeholder="Red Flag…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-1 focus:outline-none" />
+                <div>
+                  <label className="block font-serif-editorial italic text-[11px] font-bold text-[#7B1E32] mt-1">Why I’d still choose him:</label>
+                  <textarea rows={2} value={v.whyChoose} onChange={(e) => upd(v.id, { whyChoose: e.target.value })}
+                    className="w-full bg-white/60 border border-[#C9A96E] rounded p-1.5 text-[#23191A] mt-0.5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     /* ---------------- STICKERS & DESIGN STUDIO ---------------- */
     function DesignStudioView({ data, setData }) {
       const items = data.studioItems || [];
@@ -1693,6 +2022,10 @@
             {activeTab === 'fav-couple' && <FavCoupleView data={data} setData={setData} />}
             {activeTab === 'red-flags' && <RedFlagsView data={data} setData={setData} />}
             {activeTab === 'tropes' && <TropesView data={data} setData={setData} />}
+            {activeTab === 'made-me-cry' && <MadeMeCryView data={data} setData={setData} />}
+            {activeTab === 'bucket-list' && <BucketListView data={data} setData={setData} />}
+            {activeTab === 'spice-darkness' && <SpiceDarknessView data={data} setData={setData} />}
+            {activeTab === 'villains' && <VillainsView data={data} setData={setData} />}
             {activeTab === 'studio' && <DesignStudioView data={data} setData={setData} />}
             {activeTab === 'wrapped' && <WrappedView data={data} setData={setData} />}
           </main>
