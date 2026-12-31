@@ -235,6 +235,7 @@
       { id: 'bucket-list', label: 'Bucket List', icon: '🖤' },
       { id: 'spice-darkness', label: 'Spice & Dark', icon: '🌶️' },
       { id: 'villains', label: 'Villains', icon: '🗡️' },
+      { id: 'coloring', label: 'Coloring', icon: '🎨' },
       { id: 'studio', label: 'Stickers', icon: '🪄' },
       { id: 'wrapped', label: 'Year Wrapped', icon: '🌙' },
     ];
@@ -344,6 +345,7 @@
       },
       spiceDarkness: Array.from({ length: 10 }, (_, i) => ({ id: 'sd-' + i, title: '', author: '', spice: 0, darkness: 0, rating: 0 })),
       villains: Array.from({ length: 6 }, (_, i) => ({ id: 'v-' + i, name: '', book: '', redFlag: '', whyChoose: '' })),
+      coloringPages: { activeIdx: 0, items: [] },
     };
 
     function loadData() {
@@ -1518,6 +1520,226 @@
       );
     }
 
+
+    /* ---------------- DARK ROMANCE COLORING BOOK ---------------- */
+    function ColoringView({ data, setData }) {
+      const store = data.coloringPages || { activeIdx: 0, items: [] };
+      const items = store.items || [];
+      const activeIdx = Math.min(store.activeIdx || 0, Math.max(0, items.length - 1));
+      const activePage = items[activeIdx] || null;
+
+      const [color, setColor] = useState('#7B1E32');
+      const [brushSize, setBrushSize] = useState(18);
+      const [isEraser, setIsEraser] = useState(false);
+      const [opacity, setOpacity] = useState(0.85);
+      const canvasRef = useRef(null);
+      const fileRef = useRef(null);
+      const drawingRef = useRef(false);
+
+      const PALETTE = [
+        { hex: '#7B1E32', label: 'Crimson' },
+        { hex: '#B91C1C', label: 'Blood Red' },
+        { hex: '#2D1119', label: 'Blood Velvet' },
+        { hex: '#140C14', label: 'Obsidian' },
+        { hex: '#E2C285', label: 'Antique Gold' },
+        { hex: '#C8A2C8', label: 'Lilac' },
+        { hex: '#E0A8B4', label: 'Dusty Rose' },
+        { hex: '#3D5245', label: 'Emerald Moss' },
+        { hex: '#2C3E50', label: 'Night Court' },
+        { hex: '#5C3A21', label: 'Espresso' },
+        { hex: '#E8C3A5', label: 'Skin Warm' },
+        { hex: '#F3D7C3', label: 'Skin Light' },
+        { hex: '#8D5524', label: 'Skin Deep' },
+        { hex: '#F7EFE6', label: 'Ivory' },
+        { hex: '#6B7280', label: 'Silver' },
+      ];
+
+      // Load saved paint layer whenever activePage changes
+      useEffect(() => {
+        if (!canvasRef.current) return;
+        const ctx = canvasRef.current.getContext('2d');
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        if (activePage && activePage.paint) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0);
+          img.src = activePage.paint;
+        }
+      }, [activePage?.id]);
+
+      const handleUpload = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const added = [];
+        for (const f of files) {
+          const src = await compressImageFile(f, 1100, 0.85);
+          added.push({ id: 'cp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name: f.name.replace(/\.[^/.]+$/, ''), src, paint: '' });
+        }
+        setData((p) => {
+          const prevItems = p.coloringPages?.items || [];
+          return { ...p, coloringPages: { activeIdx: prevItems.length, items: [...prevItems, ...added] } };
+        });
+        e.target.value = '';
+      };
+
+      const savePaint = () => {
+        if (!canvasRef.current || !activePage) return;
+        const paint = canvasRef.current.toDataURL('image/png');
+        setData((p) => {
+          const prevItems = p.coloringPages?.items || [];
+          return {
+            ...p,
+            coloringPages: {
+              ...(p.coloringPages || {}),
+              items: prevItems.map((it) => it.id === activePage.id ? { ...it, paint } : it),
+            },
+          };
+        });
+      };
+
+      const getPt = (e) => {
+        const rect = canvasRef.current.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return {
+          x: (t.clientX - rect.left) * (canvasRef.current.width / rect.width),
+          y: (t.clientY - rect.top) * (canvasRef.current.height / rect.height),
+        };
+      };
+
+      const startDraw = (e) => {
+        if (!activePage) return;
+        e.preventDefault();
+        drawingRef.current = true;
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        ctx.globalAlpha = isEraser ? 1 : opacity;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = brushSize;
+      };
+
+      const moveDraw = (e) => {
+        if (!drawingRef.current || !activePage) return;
+        e.preventDefault();
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      };
+
+      const endDraw = () => {
+        if (!drawingRef.current) return;
+        drawingRef.current = false;
+        savePaint();
+      };
+
+      const clearPaint = () => {
+        if (!canvasRef.current || !activePage) return;
+        canvasRef.current.getContext('2d').clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        savePaint();
+      };
+
+      const deletePage = (id) => {
+        setData((p) => {
+          const next = (p.coloringPages?.items || []).filter((it) => it.id !== id);
+          return { ...p, coloringPages: { activeIdx: 0, items: next } };
+        });
+      };
+
+      return (
+        <div className="space-y-4 font-sans">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/35 pb-3">
+            <div>
+              <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Dark Romance Coloring</h2>
+              <p className="text-xs italic text-[#E0A8B4]">Upload any black & white line art and color underneath with your Apple Pencil or finger.</p>
+            </div>
+            <button type="button" onClick={() => fileRef.current?.click()}
+              className="px-3.5 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-xs text-white font-semibold">
+              + Upload Coloring Page(s)
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleUpload} className="hidden" />
+          </div>
+
+          {items.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {items.map((it, idx) => (
+                <div key={it.id} className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs cursor-pointer ${idx === activeIdx ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#140B11] border-[#5A3040] text-[#E0A8B4]'}`}>
+                  <button type="button" onClick={() => setData((p) => ({ ...p, coloringPages: { ...(p.coloringPages || {}), activeIdx: idx } }))}>
+                    {it.name || `Page ${idx + 1}`}
+                  </button>
+                  <button type="button" onClick={() => deletePage(it.id)} className="text-[10px] opacity-70 hover:opacity-100 ml-1">✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!activePage ? (
+            <div onClick={() => fileRef.current?.click()}
+              className="cursor-pointer rounded-2xl border-2 border-dashed border-[#E2C285]/60 bg-[#140B11]/70 min-h-[380px] flex flex-col items-center justify-center p-8 text-center space-y-3 hover:border-[#E2C285] transition">
+              <div className="text-5xl">🎨</div>
+              <div className="font-cinzel text-lg text-[#E2C285] tracking-wider uppercase">No Coloring Pages Yet</div>
+              <p className="text-xs text-[#E0A8B4] max-w-sm">Tap here to upload your dark romance coloring screenshots from Photos. Your black lines stay sharp on top using multiply blend mode while you color underneath!</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Color & Brush Bar */}
+              <div className="rounded-xl p-3 bg-[#140B11] border border-[#E2C285]/60 space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {PALETTE.map((sw) => (
+                    <button key={sw.hex} type="button" title={sw.label}
+                      onClick={() => { setColor(sw.hex); setIsEraser(false); }}
+                      className={`w-6 h-6 rounded-full border transition ${!isEraser && color === sw.hex ? 'border-white scale-115 ring-2 ring-[#E2C285]' : 'border-white/30'}`}
+                      style={{ backgroundColor: sw.hex }} />
+                  ))}
+                  <input type="color" value={color} onChange={(e) => { setColor(e.target.value); setIsEraser(false); }}
+                    className="w-7 h-7 bg-transparent cursor-pointer rounded" title="Custom Color" />
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#5A3040]/50">
+                  <label className="flex items-center gap-1.5 text-[#E0A8B4]">
+                    <span>Size ({brushSize})</span>
+                    <input type="range" min="3" max="50" value={brushSize} onChange={(e) => setBrushSize(Number(e.target.value))} className="w-24 accent-[#E2C285]" />
+                  </label>
+                  <label className="flex items-center gap-1.5 text-[#E0A8B4]">
+                    <span>Opacity ({Math.round(opacity * 100)}%)</span>
+                    <input type="range" min="0.15" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="w-24 accent-[#E2C285]" />
+                  </label>
+                  <button type="button" onClick={() => setIsEraser((v) => !v)}
+                    className={`px-3 py-1 rounded-full border ${isEraser ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#1F1218] border-[#5A3040] text-[#E0A8B4]'}`}>
+                    {isEraser ? 'Eraser ON' : 'Eraser'}
+                  </button>
+                  <button type="button" onClick={clearPaint}
+                    className="px-3 py-1 rounded-full bg-[#1F1218] border border-[#7B1E32] text-[#F2B8C2]">
+                    Clear Colors
+                  </button>
+                </div>
+              </div>
+
+              {/* Layered Canvas: Paint Layer underneath, Line Art multiplied on top */}
+              <div className="relative mx-auto w-full max-w-2xl rounded-xl overflow-hidden border-2 border-[#E2C285] bg-white shadow-2xl select-none">
+                <canvas
+                  ref={canvasRef}
+                  width={900}
+                  height={1125}
+                  onMouseDown={startDraw} onMouseMove={moveDraw} onMouseUp={endDraw} onMouseLeave={endDraw}
+                  onTouchStart={startDraw} onTouchMove={moveDraw} onTouchEnd={endDraw}
+                  className="w-full h-auto block touch-none cursor-crosshair"
+                />
+                <img
+                  src={activePage.src}
+                  alt={activePage.name}
+                  className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+                  style={{ mixBlendMode: 'multiply' }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     /* ---------------- STICKERS & DESIGN STUDIO ---------------- */
     function DesignStudioView({ data, setData }) {
       const items = data.studioItems || [];
@@ -2054,6 +2276,7 @@
             {activeTab === 'bucket-list' && <BucketListView data={data} setData={setData} />}
             {activeTab === 'spice-darkness' && <SpiceDarknessView data={data} setData={setData} />}
             {activeTab === 'villains' && <VillainsView data={data} setData={setData} />}
+            {activeTab === 'coloring' && <ColoringView data={data} setData={setData} />}
             {activeTab === 'studio' && <DesignStudioView data={data} setData={setData} />}
             {activeTab === 'wrapped' && <WrappedView data={data} setData={setData} />}
           </main>
