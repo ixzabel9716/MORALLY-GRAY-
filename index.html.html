@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Book Junk Journal" />
+  <title>Dark Romance Reading Journal — The Obsidian Grimoire</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --velvet: #1B0F17;
+      --obsidian: #110A10;
+      --crimson: #7B1E32;
+      --gold: #E2C285;
+      --parchment: #E8DBC8;
+      --ivory: #F7EFE6;
+    }
+
+    body {
+      background-color: var(--velvet);
+      color: var(--ivory);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-editorial { font-family: 'Playfair Display', Georgia, serif; }
+    .font-cinzel { font-family: 'Cinzel', Georgia, serif; }
+    .font-cormorant { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .font-greatvibes { font-family: 'Great Vibes', cursive; }
+    .font-caveat { font-family: 'Caveat', cursive; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    .romantasy-glow {
+      box-shadow: inset 0 0 0 2px #1A0E15, inset 0 0 0 3px rgba(226, 194, 133, 0.45), 0 12px 30px rgba(8, 3, 12, 0.55);
+    }
+
+    .tombstone-card {
+      border-top-left-radius: 64px;
+      border-top-right-radius: 64px;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      background: linear-gradient(180deg, #EFE4D4 0%, #DFCEB7 100%);
+      color: #22191A;
+      border: 2px solid #C9A96E;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .parchment-panel {
+      background: linear-gradient(180deg, #F3E9DA 0%, #E4D4BE 100%);
+      color: #23191A;
+      border: 1.5px solid #C9A96E;
+      box-shadow: inset 0 0 16px rgba(120, 80, 60, 0.12), 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .romantasy-starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(226, 194, 133, 0.55), transparent),
+        radial-gradient(1px 1px at 28% 72%, rgba(224, 160, 175, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 64% 24%, rgba(226, 194, 133, 0.5), transparent),
+        radial-gradient(1px 1px at 82% 58%, rgba(224, 160, 175, 0.45), transparent),
+        radial-gradient(1.5px 1.5px at 45% 88%, rgba(226, 194, 133, 0.4), transparent),
+        radial-gradient(1px 1px at 91% 14%, rgba(255, 235, 220, 0.5), transparent);
+    }
+
+    .studio-canvas-bg {
+      background-image: radial-gradient(rgba(226, 194, 133, 0.2) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .smart-side-tab {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .smart-side-tab:active { transform: translateX(-3px); }
+
+    .wax-seal-btn { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .wax-seal-btn:active { transform: scale(0.9); }
+
+    .book-spine {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .book-spine:hover {
+      transform: translateY(-4px);
+      filter: brightness(1.12);
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(226, 194, 133, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    const STORAGE_KEY = 'dark_romance_book_junk_journal_v1';
+
+    const FONT_OPTIONS = [
+      { id: 'cormorant', label: 'Cormorant Italic', css: "'Cormorant Garamond', Georgia, serif" },
+      { id: 'cinzel', label: 'Cinzel Gothic', css: "'Cinzel', Georgia, serif" },
+      { id: 'playfair', label: 'Playfair Serif', css: "'Playfair Display', Georgia, serif" },
+      { id: 'greatvibes', label: 'Great Vibes (Romantasy)', css: "'Great Vibes', cursive" },
+      { id: 'caveat', label: 'Caveat Script', css: "'Caveat', cursive" },
+      { id: 'inter', label: 'Inter Clean', css: "'Inter', sans-serif" },
+      { id: 'mono', label: 'Typewriter Mono', css: "'JetBrains Mono', monospace" },
+    ];
+
+    const BG_PRESETS = [
+      { hex: '#1B0F17', label: 'Blood Velvet' },
+      { hex: '#120C14', label: 'Obsidian' },
+      { hex: '#2B111C', label: 'Crimson Rose' },
+      { hex: '#19222C', label: 'Night Court' },
+      { hex: '#1B2621', label: 'Faerie Moss' },
+      { hex: '#F3E9DA', label: 'Parchment' },
+      { hex: '#EFE4EA', label: 'Blush Vellum' },
+    ];
+
+    const FONT_COLOR_PRESETS = [
+      { hex: '#F7EFE6', label: 'Ivory' },
+      { hex: '#E2C285', label: 'Antique Gold' },
+      { hex: '#E0A8B4', label: 'Rose Quartz' },
+      { hex: '#C8B6E2', label: 'Lilac' },
+      { hex: '#23191A', label: 'Espresso' },
+    ];
+
+    const THEME_PRESETS = [
+      { id: 'blood-velvet', label: 'Blood Velvet', bg: '#1B0F17', font: 'cormorant', text: '#F7EFE6' },
+      { id: 'obsidian', label: 'Obsidian', bg: '#120C14', font: 'cinzel', text: '#E2C285' },
+      { id: 'crimson', label: 'Crimson Rose', bg: '#2B111C', font: 'greatvibes', text: '#F7EFE6' },
+      { id: 'night', label: 'Night Court', bg: '#19222C', font: 'playfair', text: '#E8DFEE' },
+      { id: 'parchment', label: 'Parchment', bg: '#F3E9DA', font: 'playfair', text: '#23191A' },
+    ];
+
+    const BOOK_STICKERS = [
+      // Classic Gothic Emojis
+      { id: 'b-skull', label: 'Skull', char: '💀' },
+      { id: 'b-rose', label: 'Dark Rose', char: '🥀' },
+      { id: 'b-candle', label: 'Candle', char: '🕯️' },
+      { id: 'b-dagger', label: 'Dagger', char: '🗡️' },
+      { id: 'b-heart', label: 'Bleeding Heart', char: '❤️‍🔥' },
+      { id: 'b-blackheart', label: 'Black Heart', char: '🖤' },
+      { id: 'b-cat', label: 'Black Cat', char: '🐈‍⬛' },
+      { id: 'b-raven', label: 'Raven', char: '🐦‍⬛' },
+      { id: 'b-moon', label: 'Crescent', char: '🌙' },
+      { id: 'b-books', label: 'Stack of Books', char: '📚' },
+      { id: 'b-flag', label: 'Red Flag', char: '🚩' },
+      { id: 'b-flame', label: 'Spice Flame', char: '🔥' },
+      { id: 'b-tea', label: 'Tea Cup', char: '☕' },
+      { id: 'b-letter', label: 'Sealed Letter', char: '💌' },
+      { id: 'b-crown', label: 'Crown', char: '👑' },
+      { id: 'b-key', label: 'Antique Key', char: '🗝️' },
+      { id: 'b-bow', label: 'Black Bow', char: '🎀' },
+      // Original Badges
+      { id: 'b-badge-1', label: 'MORALLY GREY', badge: 'MORALLY GREY' },
+      { id: 'b-badge-2', label: 'TOUCH HER & DIE', badge: 'TOUCH HER & DIE' },
+      { id: 'b-badge-3', label: 'ONE MORE CHAPTER', badge: 'ONE MORE CHAPTER' },
+      { id: 'b-badge-4', label: 'REST IN MY TBR', badge: 'REST IN MY TBR' },
+      { id: 'b-badge-5', label: '5 STAR READ', badge: '★ 5 STAR READ ★' },
+      { id: 'b-badge-6', label: 'BOOK BOYFRIEND', badge: 'BOOK BOYFRIEND' },
+      { id: 'b-badge-7', label: 'FICTIONAL MEN', badge: 'FICTIONAL MEN > REALITY' },
+      // Gothic Quotes & Badges
+      { id: 'q-mistake', label: 'Crazy Mistake', badge: "I'LL BE YOUR Crazy Mistake" },
+      { id: 'q-daddy', label: 'Yes Daddy', badge: 'Yes Daddy' },
+      { id: 'q-baddec', label: 'Book Boyfriends', badge: 'Book Boyfriends & Bad Decisions' },
+      { id: 'q-darkhearts', label: 'Dark Hearts', badge: 'Dark Hearts, Happy Endings' },
+      { id: 'q-sweetdreams', label: 'Sweet Dreams', badge: 'Sweet Dreams, Dark Chapters' },
+      // Dark Romance Clipart Badges
+      { id: 'c-villainclub', label: 'Villain Book Club', badge: '👑 Villain Appreciation Book Club' },
+      { id: 'c-possessive', label: 'Possessive BF', badge: 'Possessive Book Boyfriend — Please' },
+      { id: 'c-morallygrey5', label: 'Morally Grey 5★', badge: 'MORALLY GREY ★★★★★ Would Read Again' },
+      { id: 'c-onrepeat', label: 'On Repeat', badge: '📼 DARK ROMANCE ON REPEAT' },
+      { id: 'c-redflagrec', label: 'Red Flag Receipt', badge: 'RED FLAGS: Too Many • TOTAL: PERFECT' },
+      { id: 'c-neverletdown', label: 'Villain Never Fails', badge: 'The Villain Never Let Me Down' },
+      { id: 'c-readerfacts', label: 'Reader Facts', badge: 'VILLAINS 100% • RED FLAGS 100% • REGRETS 0%' },
+      { id: 'c-villainera', label: 'My Villain Era', badge: 'Reading: MY VILLAIN ERA' },
+      { id: 'c-burnsbetter', label: 'Burns Better', badge: '🔥 Dark Romance Burns Better' },
+      { id: 'c-unhinged', label: 'Unhinged Candle', badge: '🕯️ Smells Like An Unhinged Book Boyfriend' },
+      { id: 'c-caffeine', label: 'Caffeine & Men', badge: '☕ Caffeine & Morally Grey Men' },
+      { id: 'c-takeout', label: 'Takeout For One', badge: 'Takeout: Dark Romance for One' },
+      { id: 'c-borrowed', label: 'Villain Section', badge: 'Borrowed From The Villain Section' },
+      { id: 'c-breakingnews', label: 'Breaking News', badge: 'BREAKING NEWS: Reading Red Flags Again' },
+      // Bookmarks & Gothic Frames
+      { id: 'f-roseframe', label: 'Rose Label Frame', badge: '🎀 ───────── 🥀' },
+      { id: 'f-gifttag', label: 'Gothic Gift Tag', badge: '🥀  [ Note Tag ]  ' },
+      { id: 'f-bookmark', label: 'Bookmark Frame', badge: '│ 🥀 BOOKMARK │' },
+    ];
+
+    const SHAPE_PRESETS = [
+      { id: 'rect', label: 'Rectangle' },
+      { id: 'rounded', label: 'Pill / Card' },
+      { id: 'circle', label: 'Circle' },
+      { id: 'arch', label: 'Gothic Arch' },
+      { id: 'diamond', label: 'Diamond' },
+    ];
+
+    const SPINE_COLORS = ['#6E192D', '#2D1B2E', '#4A1D24', '#1F2A38', '#3B2C22', '#7B2D42', '#263329', '#5A3D2B'];
+
+    const ALL_TABS = [
+      { id: 'cover', label: 'Cover', icon: '🕯️' },
+      { id: 'era', label: 'My Era', icon: '🖤' },
+      { id: 'goal', label: 'Reading Goal', icon: '⚰️' },
+      { id: 'library', label: 'Bookshelf', icon: '📚' },
+      { id: 'tbr', label: 'TBR List', icon: '📜' },
+      { id: 'graveyard', label: 'TBR Graveyard', icon: '💀' },
+      { id: 'review', label: 'Book Review', icon: '⭐' },
+      { id: 'fav-book', label: 'Fav Book', icon: '🌹' },
+      { id: 'fav-char', label: 'Fav Character', icon: '🗡️' },
+      { id: 'fav-couple', label: 'Fav Couple', icon: '❤️‍🔥' },
+      { id: 'red-flags', label: 'Red Flags', icon: '🚩' },
+      { id: 'tropes', label: 'Tropes', icon: '🥀' },
+      { id: 'made-me-cry', label: 'Made Me Cry', icon: '💧' },
+      { id: 'bucket-list', label: 'Bucket List', icon: '🖤' },
+      { id: 'spice-darkness', label: 'Spice & Dark', icon: '🌶️' },
+      { id: 'villains', label: 'Villains', icon: '🗡️' },
+      { id: 'coloring', label: 'Coloring', icon: '🎨' },
+      { id: 'studio', label: 'Stickers', icon: '🪄' },
+      { id: 'wrapped', label: 'Year Wrapped', icon: '🌙' },
+    ];
+
+    const DEFAULT_ROMANCE_TROPES = [
+      'Enemies to Lovers', 'Touch Her and Die', 'Morally Grey', 'Slow Burn',
+      'Forced Proximity', 'Forbidden Love', 'Only One Bed', 'Grumpy x Sunshine',
+      'Fake Dating', 'He Falls First', 'She Falls First', 'Arranged Marriage',
+      'Marriage of Convenience', 'Age Gap', 'Second Chance', 'Found Family',
+      'Secret Identity', 'Stalker / Obsessed', 'Villain Romance', 'Royal / Fae',
+      'Fated Mates', 'Workplace Romance', 'Small Town', 'Dark Academia',
+      'Mafia / Cartel', 'Bodyguard', 'Best Friend’s Brother', 'Revenge Romance',
+    ];
+
+    const DEFAULT_DATA = {
+      globalFont: 'cormorant',
+      globalBg: '#1B0F17',
+      globalFontColor: '#F7EFE6',
+      globalFontSize: 16,
+      layoutMode: 'normal',
+      coverImage: '',
+      coverTitle: 'Dark Romance',
+      coverSubtitle: 'Reading Journal • Junk Journal',
+      coverPosY: 50,
+      coverZoom: 100,
+      coverDim: 25,
+      tabOrder: [],
+      pageOverlays: {},
+      pageSketches: {},
+      tabNotes: {},
+      studioItems: [],
+      studioBg: '#1B0F17',
+      era: {
+        currentlyReading: '',
+        obsessedWith: '',
+        favTrope: '',
+        bookBoyfriend: '',
+        whyILove: '',
+        goals: '',
+        quote: '',
+        checks: { 'More books': true, 'Spicier reads': true, 'Morally grey men': true },
+      },
+      readingGoal: {
+        target: 50,
+        why: '',
+        notes: '',
+        reward: '',
+        coffins: Array.from({ length: 50 }, (_, i) => i < 0),
+        milestones: {},
+      },
+      librarySpines: Array.from({ length: 36 }, (_, i) => ({
+        id: 'sp-' + i,
+        title: '',
+        author: '',
+        color: SPINE_COLORS[i % SPINE_COLORS.length],
+        filled: false,
+      })),
+      tbrList: [
+        { id: 'tbr-1', title: 'Example Dark Romance', author: 'Author Name', trope: 'Enemies to Lovers', priority: 3, done: false },
+      ],
+      tbrMoods: { 'Morally grey': true, 'Touch her & die': true },
+      tbrGraveyard: Array.from({ length: 12 }, (_, i) => ({
+        id: 'gr-' + i, title: '', author: '', genre: '', addedOn: '', rest: false,
+      })),
+      bookReviews: [],
+      favBook: {
+        cover: '', title: '', author: '', genre: '', published: '', pages: '', dateRead: '',
+        rating: 5, quote: '', why: '',
+        things: { characters: '', plot: '', writing: '', romance: '', spice: '', emotional: '', reread: '', other: '' },
+      },
+      favChar: {
+        image: '', name: '', book: '', series: '', author: '', nicknames: '', role: '',
+        why: '', quotes: '', scenes: ['', '', '', '', ''], obsession: 5, notes: '',
+        traits: { Protective: true, 'Morally Grey': true, Possessive: false },
+        dynamics: { 'Enemies to Lovers': true, 'Slow Burn': true },
+      },
+      favCouple: {
+        image: '', names: '', book: '', author: '', nicknames: '', tropes: '', firstMet: '', status: '',
+        rating: 5, why: '', moments: ['', '', '', '', ''], quotes: '', meaning: '', notes: '',
+        dynamics: { 'Enemies to Lovers': true, 'Forbidden': false },
+      },
+      redFlags: {
+        physical: [], emotional: [], behavioral: [], relationship: [], communication: [], dealbreakers: [],
+      },
+      tropesChecked: { 'Enemies to Lovers': true, 'Morally Grey': true, 'Touch Her and Die': true },
+      tropesLists: { favorite: '', wantMore: '', overIt: '', unique: '', notes: '' },
+      wrapped: {
+        totalRead: '', favBook: '', favAuthor: '', favTrope: '', favCouple: '',
+        spiciest: '', bestTwist: '', mostUnforgettable: '', notes: '',
+      },
+      madeMeCry: {
+        rows: Array.from({ length: 15 }, (_, i) => ({ id: 'cry-' + i, title: '', author: '', why: '', tears: 0 })),
+        feels: { 'Bawled my eyes out': false, 'Ugly cried': false, 'Sobbing in public': false, 'Tears on every page': false, 'Emotional damage': false, 'Still not over it': false },
+        hitHardest: '',
+        momentBrokeMe: '',
+        quoteCry: '',
+        neverForget: '',
+      },
+      bucketList: {
+        booksToRead: [],
+        tropesMore: '',
+        bookBoyfriends: [],
+        thingsWanted: { 'Possessive MMC': true, 'Morally grey / villain MMC': true, 'Touch her and die': true },
+        subgenres: { Mafia: false, Bratva: false, Biker: false, Bully: false, 'Enemies to Lovers': true, 'Captured / Captor': false, Revenge: false, Stalker: false, Stepbrother: false, 'Teacher / Student': false, Forbidden: false, Sports: false, 'Dark Academia': false, 'Reverse Harem': false, Apocalypse: false },
+        favorites: Array.from({ length: 10 }, () => ''),
+        buyNoMatterWhat: [],
+      },
+      spiceDarkness: Array.from({ length: 10 }, (_, i) => ({ id: 'sd-' + i, title: '', author: '', spice: 0, darkness: 0, rating: 0 })),
+      villains: Array.from({ length: 6 }, (_, i) => ({ id: 'v-' + i, name: '', book: '', redFlag: '', whyChoose: '' })),
+      coloringPages: {
+        activeIdx: 0,
+        items: [
+          { id: 'preset-touch-her', name: 'Touch Her & Die (Rose)', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><rect x="40" y="40" width="720" height="920" rx="12" fill="none" stroke="#111" stroke-width="2"/><text x="400" y="160" text-anchor="middle" font-family="Georgia,serif" font-size="68" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="4">Touch her</text><circle cx="400" cy="490" r="190" fill="none" stroke="#111" stroke-width="5"/><circle cx="400" cy="490" r="145" fill="none" stroke="#111" stroke-width="4"/><circle cx="400" cy="490" r="100" fill="none" stroke="#111" stroke-width="4"/><circle cx="400" cy="490" r="55" fill="none" stroke="#111" stroke-width="4"/><circle cx="400" cy="490" r="22" fill="none" stroke="#111" stroke-width="4"/><path d="M400 280 C340 240, 260 290, 280 370 C200 390, 190 480, 250 530 C210 610, 270 690, 350 670 C380 730, 440 730, 470 670 C550 690, 610 610, 570 530 C630 480, 620 390, 540 370 C560 290, 480 240, 400 280 Z" fill="none" stroke="#111" stroke-width="5"/><text x="400" y="855" text-anchor="middle" font-family="Georgia,serif" font-size="72" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="4">and die</text></svg>`), paint: '' },
+          { id: 'preset-trigger', name: 'Trigger Warnings Welcome', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><text x="400" y="135" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="bold" fill="none" stroke="#111" stroke-width="3">TRIGGER WARNINGS</text><text x="400" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="64" font-weight="bold" fill="none" stroke="#111" stroke-width="4">WELCOME</text><path d="M400 290 C270 290, 220 390, 220 490 C220 560, 260 610, 300 630 L300 710 C300 740, 330 755, 360 755 L440 755 C470 755, 500 740, 500 710 L500 630 C540 610, 580 560, 580 490 C580 390, 530 290, 400 290 Z" fill="none" stroke="#111" stroke-width="6"/><ellipse cx="335" cy="495" rx="46" ry="54" fill="none" stroke="#111" stroke-width="6"/><ellipse cx="465" cy="495" rx="46" ry="54" fill="none" stroke="#111" stroke-width="6"/><path d="M400 545 L378 605 L422 605 Z" fill="none" stroke="#111" stroke-width="5"/><line x1="340" y1="670" x2="340" y2="755" stroke="#111" stroke-width="4"/><line x1="370" y1="670" x2="370" y2="755" stroke="#111" stroke-width="4"/><line x1="400" y1="670" x2="400" y2="755" stroke="#111" stroke-width="4"/><line x1="430" y1="670" x2="430" y2="755" stroke="#111" stroke-width="4"/><line x1="460" y1="670" x2="460" y2="755" stroke="#111" stroke-width="4"/><text x="400" y="885" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="3">Dark Romance</text></svg>`), paint: '' },
+          { id: 'preset-bookshelf', name: 'Secret Bookshelf', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="30" y="30" width="740" height="940" rx="16" fill="none" stroke="#111" stroke-width="6"/><text x="400" y="110" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-style="italic" fill="none" stroke="#111" stroke-width="2.5">My bookshelf knew the secrets</text><text x="400" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-style="italic" fill="none" stroke="#111" stroke-width="2.5">my heart refused to confess.</text><rect x="70" y="210" width="660" height="22" fill="none" stroke="#111" stroke-width="4"/><rect x="70" y="420" width="660" height="22" fill="none" stroke="#111" stroke-width="4"/><rect x="70" y="630" width="660" height="22" fill="none" stroke="#111" stroke-width="4"/><rect x="70" y="840" width="660" height="22" fill="none" stroke="#111" stroke-width="4"/>${Array.from({length:9},(_,i)=>`<rect x="${90+i*68}" y="${245+(i%2)*14}" width="54" height="${175-(i%2)*14}" rx="4" fill="none" stroke="#111" stroke-width="4"/>`).join('')}${Array.from({length:9},(_,i)=>`<rect x="${90+i*68}" y="${455+((i+1)%2)*14}" width="54" height="${175-((i+1)%2)*14}" rx="4" fill="none" stroke="#111" stroke-width="4"/>`).join('')}${Array.from({length:9},(_,i)=>`<rect x="${90+i*68}" y="${665+(i%2)*12}" width="54" height="${175-(i%2)*12}" rx="4" fill="none" stroke="#111" stroke-width="4"/>`).join('')}</svg>`), paint: '' },
+          { id: 'preset-medusa', name: 'Keep Staring (Medusa)', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><rect x="40" y="40" width="720" height="920" rx="12" fill="none" stroke="#111" stroke-width="2"/><path d="M400 140 C290 140, 220 250, 220 380 C220 500, 290 590, 400 590 C510 590, 580 500, 580 380 C580 250, 510 140, 400 140 Z" fill="none" stroke="#111" stroke-width="6"/><path d="M230 300 C150 240, 140 160, 210 120" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><path d="M240 230 C190 150, 230 80, 300 100" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><path d="M570 300 C650 240, 660 160, 590 120" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><path d="M560 230 C610 150, 570 80, 500 100" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><ellipse cx="330" cy="370" rx="34" ry="20" fill="none" stroke="#111" stroke-width="5"/><ellipse cx="470" cy="370" rx="34" ry="20" fill="none" stroke="#111" stroke-width="5"/><circle cx="330" cy="370" r="10" fill="none" stroke="#111" stroke-width="4"/><circle cx="470" cy="370" r="10" fill="none" stroke="#111" stroke-width="4"/><path d="M350 480 Q400 510 450 480" fill="none" stroke="#111" stroke-width="5"/><rect x="110" y="680" width="580" height="210" rx="18" fill="none" stroke="#111" stroke-width="5"/><text x="400" y="750" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="bold" fill="none" stroke="#111" stroke-width="3">KEEP STARING,</text><text x="400" y="810" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="none" stroke="#111" stroke-width="3.5">ASSHOLE.</text><text x="400" y="862" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="2.5">I DARE YOU.</text></svg>`), paint: '' },
+          { id: 'preset-morally-grey-coffee', name: 'Morally Grey & Coffee', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><text x="400" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="68" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="3.5">morally</text><text x="400" y="290" text-anchor="middle" font-family="Georgia,serif" font-size="72" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="3.5">grey men</text><text x="400" y="360" text-anchor="middle" font-family="Georgia,serif" font-size="44" fill="none" stroke="#111" stroke-width="2.5">— and —</text><text x="400" y="445" text-anchor="middle" font-family="Georgia,serif" font-size="74" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="3.5">coffee</text><path d="M270 550 L500 550 L475 790 C470 820, 300 820, 295 790 Z" fill="none" stroke="#111" stroke-width="6"/><path d="M500 600 C570 600, 570 730, 488 730" fill="none" stroke="#111" stroke-width="6"/><path d="M340 520 Q360 480 340 460" fill="none" stroke="#111" stroke-width="4"/><path d="M400 520 Q420 480 400 460" fill="none" stroke="#111" stroke-width="4"/><path d="M450 520 Q470 480 450 460" fill="none" stroke="#111" stroke-width="4"/><path d="M385 645 C365 620, 330 635, 335 665 C340 695, 385 725, 385 725 C385 725, 430 695, 435 665 C440 635, 405 620, 385 645 Z" fill="none" stroke="#111" stroke-width="4"/></svg>`), paint: '' },
+          { id: 'preset-good-girls', name: 'Good Girls Read Dark Romance', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><path d="M220 260 L580 260 L550 760 C540 810, 260 810, 250 760 Z" fill="none" stroke="#111" stroke-width="6"/><path d="M580 340 C680 340, 680 580, 560 580" fill="none" stroke="#111" stroke-width="6"/><text x="400" y="420" text-anchor="middle" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="none" stroke="#111" stroke-width="3">GOOD</text><text x="400" y="490" text-anchor="middle" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="none" stroke="#111" stroke-width="3">GIRLS</text><text x="400" y="560" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-style="italic" fill="none" stroke="#111" stroke-width="3">READ</text><text x="400" y="630" text-anchor="middle" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="none" stroke="#111" stroke-width="3">DARK</text><text x="400" y="698" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="2.5">ROMANCE</text></svg>`), paint: '' },
+          { id: 'preset-window-kiss', name: 'Gothic Window Arch', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><path d="M160 880 L160 400 C160 220, 270 110, 400 110 C530 110, 640 220, 640 400 L640 880 Z" fill="none" stroke="#111" stroke-width="6"/><line x1="400" y1="110" x2="400" y2="880" stroke="#111" stroke-width="5"/><line x1="160" y1="500" x2="640" y2="500" stroke="#111" stroke-width="5"/><circle cx="400" cy="240" r="65" fill="none" stroke="#111" stroke-width="5"/><circle cx="530" cy="260" r="38" fill="none" stroke="#111" stroke-width="4"/><circle cx="270" cy="260" r="38" fill="none" stroke="#111" stroke-width="4"/><circle cx="110" cy="840" r="45" fill="none" stroke="#111" stroke-width="4"/><circle cx="690" cy="840" r="45" fill="none" stroke="#111" stroke-width="4"/><path d="M310 880 C310 700, 340 580, 395 570 C405 600, 415 620, 405 650 L405 880" fill="none" stroke="#111" stroke-width="5"/><path d="M490 880 C490 700, 460 580, 405 570" fill="none" stroke="#111" stroke-width="5"/></svg>`), paint: '' },
+          { id: 'preset-dagger-letter', name: 'Dagger & Sealed Letter', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><polygon points="400,110 445,560 400,610 355,560" fill="none" stroke="#111" stroke-width="6"/><rect x="290" y="555" width="220" height="32" rx="12" fill="none" stroke="#111" stroke-width="6"/><rect x="372" y="587" width="56" height="170" rx="10" fill="none" stroke="#111" stroke-width="6"/><circle cx="400" cy="785" r="32" fill="none" stroke="#111" stroke-width="6"/><rect x="130" y="640" width="220" height="145" rx="8" fill="none" stroke="#111" stroke-width="5" transform="rotate(-12 240 712)"/><text x="235" y="725" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-style="italic" fill="none" stroke="#111" stroke-width="1.5" transform="rotate(-12 235 725)">Yours, Always</text><circle cx="590" cy="300" r="65" fill="none" stroke="#111" stroke-width="5"/><circle cx="590" cy="300" r="38" fill="none" stroke="#111" stroke-width="4"/><circle cx="590" cy="300" r="16" fill="none" stroke="#111" stroke-width="4"/><circle cx="200" cy="280" r="50" fill="none" stroke="#111" stroke-width="4"/><circle cx="200" cy="280" r="24" fill="none" stroke="#111" stroke-width="3"/></svg>`), paint: '' },
+          { id: 'preset-small-town', name: 'Small Town Love', preset: true, src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" style="background:#fff"><rect x="24" y="24" width="752" height="952" rx="18" fill="none" stroke="#111" stroke-width="6"/><text x="400" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="84" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="3.5">Small</text><text x="400" y="340" text-anchor="middle" font-family="Georgia,serif" font-size="84" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="3.5">Town</text><text x="400" y="440" text-anchor="middle" font-family="Georgia,serif" font-size="84" font-style="italic" font-weight="bold" fill="none" stroke="#111" stroke-width="3.5">Love</text><rect x="210" y="560" width="380" height="220" rx="12" fill="none" stroke="#111" stroke-width="6"/><line x1="400" y1="560" x2="400" y2="780" stroke="#111" stroke-width="5"/><line x1="250" y1="620" x2="360" y2="620" stroke="#111" stroke-width="3"/><line x1="250" y1="660" x2="360" y2="660" stroke="#111" stroke-width="3"/><line x1="440" y1="620" x2="550" y2="620" stroke="#111" stroke-width="3"/><line x1="440" y1="660" x2="550" y2="660" stroke="#111" stroke-width="3"/></svg>`), paint: '' },
+        ],
+      },
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_DATA;
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_DATA, ...parsed };
+      } catch (e) { return DEFAULT_DATA; }
+    }
+
+    function compressImageFile(file, maxDim = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function GrimoireCard({ title, children, className = '', rightSlot = null }) {
+      return (
+        <div className={`rounded-xl p-4 romantasy-glow border border-[#E2C285]/55 ${className}`}
+          style={{ background: 'linear-gradient(160deg, rgba(32,16,26,0.95) 0%, rgba(16,9,15,0.97) 100%)' }}>
+          {(title || rightSlot) && (
+            <div className="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E2C285]/30">
+              {title && <h3 className="font-cinzel tracking-[0.12em] uppercase text-sm text-[#E2C285]">{title}</h3>}
+              {rightSlot}
+            </div>
+          )}
+          {children}
+        </div>
+      );
+    }
+
+    /* ---------------- COVER VIEW (Clean when Markup is closed) ---------------- */
+    function CoverView({ data, setData, onOpenJournal, markupOpen }) {
+      const fileRef = useRef(null);
+      const [showCoverEdit, setShowCoverEdit] = useState(false);
+      const posY = data.coverPosY ?? 50;
+      const zoom = data.coverZoom ?? 100;
+      const dim = data.coverDim ?? 25;
+      const coverTitle = data.coverTitle ?? 'Dark Romance';
+      const coverSubtitle = data.coverSubtitle ?? 'Reading Journal • Junk Journal';
+
+      const handlePick = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 1200, 0.8);
+        setData((p) => ({ ...p, coverImage: src }));
+        e.target.value = '';
+      };
+
+      const removeCover = () => {
+        setData((p) => ({ ...p, coverImage: '', coverPosY: 50, coverZoom: 100, coverDim: 25 }));
+        setShowCoverEdit(false);
+      };
+
+      return (
+        <div className="min-h-[82vh] flex flex-col items-center justify-center p-4 gap-3">
+          <div className="relative w-full max-w-md rounded-2xl overflow-hidden border-2 border-[#E2C285] shadow-[0_20px_60px_rgba(0,0,0,0.7)]"
+            style={{ background: 'linear-gradient(180deg, #10080D 0%, #23101A 50%, #0C060A 100%)', minHeight: '560px' }}>
+            {data.coverImage ? (
+              <div className="relative w-full h-[560px] overflow-hidden">
+                <img
+                  src={data.coverImage}
+                  alt="Journal Cover"
+                  className="w-full h-full object-cover block transition-transform duration-150"
+                  style={{ objectPosition: `50% ${posY}%`, transform: `scale(${zoom / 100})` }}
+                />
+                <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: `rgba(12,6,12,${dim / 100})` }} />
+                <div className="absolute inset-x-0 top-10 text-center pointer-events-none px-4">
+                  {coverTitle && <h1 className="font-cinzel text-3xl tracking-[0.18em] text-[#F7EFE6] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">{coverTitle}</h1>}
+                  {coverSubtitle && <p className="font-greatvibes text-2xl text-[#E2C285] mt-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{coverSubtitle}</p>}
+                </div>
+              </div>
+            ) : (
+              <div className="w-full h-[560px] flex flex-col items-center justify-between p-8 text-center relative">
+                <div className="text-[#E2C285] tracking-[0.4em] text-xs opacity-80">✦ ☾ ✦</div>
+                <div className="space-y-2">
+                  <div className="text-6xl drop-shadow-[0_0_20px_rgba(226,194,133,0.45)]">🥀</div>
+                  <h1 className="font-cinzel text-3xl tracking-[0.18em] text-[#E2C285] uppercase">{coverTitle}</h1>
+                  <p className="font-greatvibes text-3xl text-[#E0A8B4]">{coverSubtitle}</p>
+                  <p className="text-[11px] font-sans uppercase tracking-[0.25em] text-[#C8B6E2]/70 pt-2">For the ones who prefer their love a little darker</p>
+                </div>
+                <div className="text-[#E2C285] text-xs tracking-[0.35em]">✦ ──── 🗡️ ──── ✦</div>
+              </div>
+            )}
+
+            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col gap-2">
+              <button type="button" onClick={onOpenJournal}
+                className="w-full py-3 rounded-full bg-[#7B1E32] border border-[#E2C285] text-[#FAF6FC] font-cinzel tracking-[0.2em] text-sm uppercase shadow-lg active:scale-95 transition">
+                Open My Book Journal →
+              </button>
+              {markupOpen && (
+                <div className="flex gap-1.5 font-sans">
+                  <button type="button" onClick={() => fileRef.current?.click()}
+                    className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#E2C285]/60 text-[#E2C285] text-[11px]">
+                    📷 {data.coverImage ? 'Replace' : 'Add Cover'}
+                  </button>
+                  <button type="button" onClick={() => setShowCoverEdit((v) => !v)}
+                    className="flex-1 py-1.5 rounded-full bg-black/65 border border-[#E0A8B4]/60 text-[#F7EFE6] text-[11px]">
+                    ✎ {showCoverEdit ? 'Done' : 'Edit Cover'}
+                  </button>
+                  {data.coverImage && (
+                    <button type="button" onClick={removeCover}
+                      className="px-3 py-1.5 rounded-full bg-[#7B1E32]/90 border border-[#E2C285]/60 text-white text-[11px]">
+                      🗑 Remove
+                    </button>
+                  )}
+                </div>
+              )}
+              <input ref={fileRef} type="file" accept="image/*" onChange={handlePick} className="hidden" />
+            </div>
+          </div>
+
+          {markupOpen && showCoverEdit && (
+            <div className="w-full max-w-md rounded-xl p-4 bg-[#140B11] border border-[#E2C285]/70 font-sans text-xs space-y-2.5 shadow-xl">
+              <div className="font-cinzel text-[#E2C285] tracking-widest uppercase text-[11px]">Edit Cover Details</div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" value={coverTitle} onChange={(e) => setData((p) => ({ ...p, coverTitle: e.target.value }))}
+                  placeholder="Cover Title" className="bg-[#0D080B] border border-[#5A3040] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+                <input type="text" value={coverSubtitle} onChange={(e) => setData((p) => ({ ...p, coverSubtitle: e.target.value }))}
+                  placeholder="Subtitle" className="bg-[#0D080B] border border-[#5A3040] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+              </div>
+              {data.coverImage && (
+                <div className="space-y-2 pt-1">
+                  <label className="flex items-center justify-between gap-2 text-[#E0A8B4]">
+                    <span>Zoom ({zoom}%)</span>
+                    <input type="range" min="100" max="180" value={zoom} onChange={(e) => setData((p) => ({ ...p, coverZoom: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
+                  </label>
+                  <label className="flex items-center justify-between gap-2 text-[#E0A8B4]">
+                    <span>Position</span>
+                    <input type="range" min="0" max="100" value={posY} onChange={(e) => setData((p) => ({ ...p, coverPosY: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
+                  </label>
+                  <label className="flex items-center justify-between gap-2 text-[#E0A8B4]">
+                    <span>Overlay Dim</span>
+                    <input type="range" min="0" max="70" value={dim} onChange={(e) => setData((p) => ({ ...p, coverDim: Number(e.target.value) }))} className="w-40 accent-[#E2C285]" />
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------------- MY DARK ROMANCE ERA ---------------- */
+    function EraView({ data, setData }) {
+      const era = data.era || DEFAULT_DATA.era;
+      const upd = (patch) => setData((p) => ({ ...p, era: { ...(p.era || DEFAULT_DATA.era), ...patch } }));
+      const eraChecks = [
+        'More books', 'Spicier reads', 'Morally grey men', 'Problematic favorites',
+        'Darker tropes', 'Less judgment', 'Romance with a twist', 'Embracing the chaos',
+        'It’s not just a phase…', 'It’s a lifestyle',
+      ];
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <div className="text-xs tracking-[0.35em] text-[#E2C285]">✦ ☾ ✦</div>
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">My Dark Romance</h2>
+            <p className="font-greatvibes text-4xl text-[#C84B66] -mt-2">Era</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="parchment-panel rounded-xl p-4 space-y-2">
+              <h3 className="font-cinzel text-xs font-bold uppercase tracking-wider border-b border-[#23191A]/20 pb-1">What This Era Looks Like For Me:</h3>
+              <div className="space-y-1.5 text-xs font-sans">
+                {eraChecks.map((opt) => (
+                  <label key={opt} className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" checked={!!era.checks?.[opt]}
+                      onChange={() => upd({ checks: { ...(era.checks || {}), [opt]: !era.checks?.[opt] } })}
+                      className="accent-[#7B1E32] w-4 h-4" />
+                    <span>{opt}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <GrimoireCard title="Current Obsessions" className="md:col-span-2 space-y-3 font-sans text-xs">
+              {[
+                { k: 'currentlyReading', label: 'Currently Reading' },
+                { k: 'obsessedWith', label: 'Currently Obsessed With' },
+                { k: 'favTrope', label: 'Favorite Dark Romance Trope' },
+                { k: 'bookBoyfriend', label: 'My Book Boyfriend Right Now' },
+              ].map((f) => (
+                <div key={f.k} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 border-b border-[#E2C285]/25 pb-2">
+                  <span className="font-cinzel text-[10px] uppercase tracking-wider text-[#E2C285] w-44 shrink-0">{f.label}:</span>
+                  <input type="text" value={era[f.k] || ''} onChange={(e) => upd({ [f.k]: e.target.value })}
+                    className="flex-1 bg-transparent text-[#F7EFE6] focus:outline-none placeholder-[#6A4C58]" placeholder="Write here…" />
+                </div>
+              ))}
+              <div>
+                <label className="block font-cinzel text-[10px] uppercase tracking-wider text-[#E2C285] mb-1">Why I Love Dark Romance:</label>
+                <textarea rows={3} value={era.whyILove || ''} onChange={(e) => upd({ whyILove: e.target.value })}
+                  className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+              </div>
+              <div>
+                <label className="block font-cinzel text-[10px] uppercase tracking-wider text-[#E2C285] mb-1">My Goals For This Era:</label>
+                <textarea rows={2} value={era.goals || ''} onChange={(e) => upd({ goals: e.target.value })}
+                  className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+              </div>
+              <div>
+                <label className="block font-cinzel text-[10px] uppercase tracking-wider text-[#E2C285] mb-1">A Quote That Defines This Era:</label>
+                <input type="text" value={era.quote || ''} onChange={(e) => upd({ quote: e.target.value })}
+                  placeholder="“…”" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 font-caveat text-base text-[#E2C285]" />
+              </div>
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- READING GOAL (50 COFFINS) ---------------- */
+    function ReadingGoalView({ data, setData }) {
+      const g = data.readingGoal || DEFAULT_DATA.readingGoal;
+      const coffins = Array.isArray(g.coffins) && g.coffins.length === 50 ? g.coffins : Array.from({ length: 50 }, () => false);
+      const count = coffins.filter(Boolean).length;
+      const upd = (patch) => setData((p) => ({ ...p, readingGoal: { ...(p.readingGoal || DEFAULT_DATA.readingGoal), ...patch } }));
+      const toggleCoffin = (idx) => {
+        const next = [...coffins];
+        next[idx] = !next[idx];
+        upd({ coffins: next });
+      };
+      const milestones = ['10 books', '20 books', '30 books', '40 books', '50 books', '75 books', '100 books'];
+
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Reading Goal</h2>
+            <p className="font-greatvibes text-3xl text-[#C84B66]">My Year of Darker Books • {count} / {g.target || 50} Read</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="parchment-panel rounded-xl p-4 font-sans text-xs space-y-2">
+              <div className="font-cinzel text-xs font-bold uppercase tracking-wider">My Goal:</div>
+              <div className="flex flex-wrap gap-1.5">
+                {[25, 50, 75, 100].map((num) => (
+                  <button key={num} type="button" onClick={() => upd({ target: num })}
+                    className={`px-2.5 py-1 rounded border text-[11px] ${g.target === num ? 'bg-[#7B1E32] text-white border-[#7B1E32]' : 'bg-white/60 border-[#C9A96E]'}`}>
+                    {num} books
+                  </button>
+                ))}
+              </div>
+              <label className="block font-bold pt-2">Why I’m Doing This:</label>
+              <textarea rows={3} value={g.why || ''} onChange={(e) => upd({ why: e.target.value })}
+                className="w-full bg-white/70 border border-[#C9A96E] rounded p-2 text-[#23191A]" />
+            </div>
+            <GrimoireCard title="Progress Tracker (Tap Coffins to Fill)" className="md:col-span-2">
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                {coffins.map((done, i) => (
+                  <button key={i} type="button" onClick={() => toggleCoffin(i)}
+                    className={`h-11 rounded-md border transition font-cinzel text-[11px] flex items-center justify-center ${
+                      done
+                        ? 'bg-[#7B1E32] border-[#E2C285] text-[#F7EFE6] shadow-[0_0_10px_rgba(226,194,133,0.4)]'
+                        : 'bg-[#110A10] border-[#5A3040] text-[#E2C285]/70 hover:border-[#E2C285]'
+                    }`}
+                    style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 30%, 82% 100%, 18% 100%, 0% 30%)' }}>
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+            </GrimoireCard>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <div className="parchment-panel rounded-xl p-4 space-y-1.5">
+              <div className="font-cinzel font-bold uppercase tracking-wider mb-2">Milestones</div>
+              {milestones.map((m) => (
+                <label key={m} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={!!g.milestones?.[m]}
+                    onChange={() => upd({ milestones: { ...(g.milestones || {}), [m]: !g.milestones?.[m] } })}
+                    className="accent-[#7B1E32]" />
+                  <span>{m}</span>
+                </label>
+              ))}
+              <input type="text" value={g.reward || ''} onChange={(e) => upd({ reward: e.target.value })}
+                placeholder="Reward for hitting goal…" className="w-full mt-2 bg-white/70 border border-[#C9A96E] rounded px-2 py-1 text-[#23191A]" />
+            </div>
+            <GrimoireCard title="Goal Notes" className="md:col-span-2">
+              <textarea rows={5} value={g.notes || ''} onChange={(e) => upd({ notes: e.target.value })}
+                placeholder="Reading reflections, challenges, and celebrations…"
+                className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2.5 text-[#F7EFE6]" />
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- THE READING LIBRARY (INTERACTIVE BOOKSHELF) ---------------- */
+    function LibraryView({ data, setData }) {
+      const spines = data.librarySpines || DEFAULT_DATA.librarySpines;
+      const [selected, setSelected] = useState(null);
+      const updSpine = (id, patch) => {
+        setData((p) => ({
+          ...p,
+          librarySpines: (p.librarySpines || DEFAULT_DATA.librarySpines).map((s) => s.id === id ? { ...s, ...patch } : s),
+        }));
+      };
+      const addSpine = () => {
+        const newId = 'sp-' + Date.now();
+        setData((p) => ({
+          ...p,
+          librarySpines: [...(p.librarySpines || DEFAULT_DATA.librarySpines), { id: newId, title: '', author: '', color: SPINE_COLORS[spines.length % SPINE_COLORS.length], filled: true }],
+        }));
+        setSelected(newId);
+      };
+      const activeSpine = spines.find((s) => s.id === selected);
+      const rows = [spines.slice(0, 12), spines.slice(12, 24), spines.slice(24)];
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/35 pb-3">
+            <div>
+              <h2 className="font-cinzel text-2xl text-[#E2C285] tracking-[0.12em] uppercase">The Reading Library</h2>
+              <p className="text-xs font-sans text-[#E0A8B4]">Tap any spine to title it, pick its velvet color, and mark it read.</p>
+            </div>
+            <button type="button" onClick={addSpine} className="px-3 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-xs font-sans text-white">
+              + Add Book Spine
+            </button>
+          </div>
+
+          <div className="rounded-xl p-4 bg-[#12090D] border-2 border-[#E2C285]/60 space-y-4">
+            {rows.map((row, ri) => (
+              <div key={ri} className="border-b-8 border-[#3E241C] pb-1 pt-2 flex items-end gap-1.5 overflow-x-auto min-h-[120px]">
+                {row.map((s) => (
+                  <button key={s.id} type="button" onClick={() => setSelected(s.id)}
+                    className={`book-spine shrink-0 w-9 h-28 rounded-t border border-[#E2C285]/50 text-[10px] font-cinzel flex items-center justify-center p-1 overflow-hidden ${selected === s.id ? 'ring-2 ring-[#E2C285]' : ''}`}
+                    style={{
+                      backgroundColor: s.filled ? s.color : '#1D1418',
+                      color: s.filled ? '#F7EFE6' : '#7A636E',
+                    }}>
+                    <span className="truncate">{s.title || 'Unread'}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {activeSpine && (
+            <GrimoireCard title="Edit Selected Book Spine" rightSlot={<button onClick={() => setSelected(null)} className="text-xs px-2 py-0.5 bg-[#7B1E32] rounded text-white">Done</button>}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans text-xs">
+                <input type="text" value={activeSpine.title} onChange={(e) => updSpine(activeSpine.id, { title: e.target.value, filled: !!e.target.value || activeSpine.filled })}
+                  placeholder="Book Title" className="bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-2 text-[#F7EFE6]" />
+                <input type="text" value={activeSpine.author} onChange={(e) => updSpine(activeSpine.id, { author: e.target.value })}
+                  placeholder="Author" className="bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-2 text-[#F7EFE6]" />
+              </div>
+              <div className="flex flex-wrap items-center gap-3 mt-3 font-sans text-xs">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={!!activeSpine.filled} onChange={(e) => updSpine(activeSpine.id, { filled: e.target.checked })} className="accent-[#7B1E32]" />
+                  <span>Colored In / Finished</span>
+                </label>
+                <div className="flex items-center gap-1.5">
+                  {SPINE_COLORS.map((c) => (
+                    <button key={c} type="button" onClick={() => updSpine(activeSpine.id, { color: c, filled: true })}
+                      className={`w-5 h-5 rounded-full border ${activeSpine.color === c ? 'border-white scale-110' : 'border-white/30'}`}
+                      style={{ backgroundColor: c }} />
+                  ))}
+                </div>
+              </div>
+            </GrimoireCard>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------------- DARK ROMANCE TBR ---------------- */
+    function TBRView({ data, setData }) {
+      const list = data.tbrList || [];
+      const [form, setForm] = useState({ title: '', author: '', trope: '', priority: 3 });
+      const add = (e) => {
+        e.preventDefault();
+        if (!form.title.trim()) return;
+        setData((p) => ({ ...p, tbrList: [{ id: 'tbr-' + Date.now(), ...form, done: false }, ...(p.tbrList || [])] }));
+        setForm({ title: '', author: '', trope: '', priority: 3 });
+      };
+      const toggle = (id) => setData((p) => ({ ...p, tbrList: (p.tbrList || []).map((it) => it.id === id ? { ...it, done: !it.done } : it) }));
+      const del = (id) => setData((p) => ({ ...p, tbrList: (p.tbrList || []).filter((it) => it.id !== id) }));
+      const moods = ['Pitch black', 'Morally grey', 'Touch her & die', 'Enemies to lovers', 'Forbidden', 'Mafia', 'Dark & twisted', 'All of the above'];
+
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Dark Romance TBR</h2>
+            <p className="text-xs font-sans uppercase tracking-[0.2em] text-[#E0A8B4]">Books I Plan to Devour</p>
+          </div>
+          <form onSubmit={add} className="grid grid-cols-1 sm:grid-cols-4 gap-2 font-sans text-xs">
+            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title…" className="bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-2 text-[#F7EFE6]" />
+            <input value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} placeholder="Author…" className="bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-2 text-[#F7EFE6]" />
+            <input value={form.trope} onChange={(e) => setForm({ ...form, trope: e.target.value })} placeholder="Genre / Trope…" className="bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-2 text-[#F7EFE6]" />
+            <button type="submit" className="py-2 rounded bg-[#7B1E32] border border-[#E2C285] text-white font-semibold">+ Add to TBR</button>
+          </form>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <GrimoireCard title="Reading Queue" className="md:col-span-2">
+              <div className="space-y-2 font-sans text-xs">
+                {list.map((it) => (
+                  <div key={it.id} className="flex items-center justify-between gap-2 p-2.5 rounded bg-[#110A10] border border-[#5A3040]/70">
+                    <div className="flex items-center gap-2.5">
+                      <button type="button" onClick={() => toggle(it.id)}
+                        className={`wax-seal-btn w-5 h-5 rounded-full border border-[#E2C285] flex items-center justify-center shrink-0 ${it.done ? 'bg-[#7B1E32]' : ''}`}>
+                        {it.done ? '✦' : ''}
+                      </button>
+                      <div className={it.done ? 'line-through opacity-50' : ''}>
+                        <div className="font-semibold text-[#F7EFE6]">{it.title}</div>
+                        <div className="text-[11px] text-[#E0A8B4]">{it.author} {it.trope ? `• ${it.trope}` : ''}</div>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => del(it.id)} className="text-[11px] text-[#E0A8B4] hover:text-white px-2">✕</button>
+                  </div>
+                ))}
+              </div>
+            </GrimoireCard>
+            <div className="parchment-panel rounded-xl p-4 font-sans text-xs space-y-1.5">
+              <div className="font-cinzel font-bold uppercase tracking-wider mb-2">TBR Mood</div>
+              {moods.map((m) => (
+                <label key={m} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={!!data.tbrMoods?.[m]}
+                    onChange={() => setData((p) => ({ ...p, tbrMoods: { ...(p.tbrMoods || {}), [m]: !p.tbrMoods?.[m] } }))}
+                    className="accent-[#7B1E32]" />
+                  <span>{m}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- TBR GRAVEYARD ---------------- */
+    function GraveyardView({ data, setData }) {
+      const graves = data.tbrGraveyard || DEFAULT_DATA.tbrGraveyard;
+      const upd = (id, patch) => setData((p) => ({
+        ...p,
+        tbrGraveyard: (p.tbrGraveyard || DEFAULT_DATA.tbrGraveyard).map((g) => g.id === id ? { ...g, ...patch } : g),
+      }));
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">TBR Graveyard</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Here lie the books that are still haunting me… until I read them.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {graves.map((g) => (
+              <div key={g.id} className="tombstone-card p-4 pt-6 space-y-1.5 font-sans text-[11px]">
+                <div className="text-center text-lg mb-1">💀</div>
+                <input type="text" value={g.title} onChange={(e) => upd(g.id, { title: e.target.value })} placeholder="Title…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-0.5 font-semibold focus:outline-none" />
+                <input type="text" value={g.author} onChange={(e) => upd(g.id, { author: e.target.value })} placeholder="Author…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-0.5 focus:outline-none" />
+                <input type="text" value={g.genre} onChange={(e) => upd(g.id, { genre: e.target.value })} placeholder="Genre…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-0.5 focus:outline-none" />
+                <input type="text" value={g.addedOn} onChange={(e) => upd(g.id, { addedOn: e.target.value })} placeholder="Added on…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-0.5 focus:outline-none" />
+                <label className="flex items-center gap-1.5 pt-1 cursor-pointer font-cinzel text-[10px]">
+                  <input type="checkbox" checked={!!g.rest} onChange={(e) => upd(g.id, { rest: e.target.checked })} className="accent-[#7B1E32]" />
+                  <span>REST IN MY TBR…</span>
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- BOOK REVIEW ---------------- */
+    function BookReviewView({ data, setData }) {
+      const reviews = data.bookReviews || [];
+      const [draft, setDraft] = useState({ title: '', author: '', tropes: '', rating: 5, spice: 4, impact: 4, thoughts: '', loved: '', didnt: '', quote: '', reread: 'Yes', cover: '' });
+      const fileRef = useRef(null);
+
+      const handleCover = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 600, 0.78);
+        setDraft((p) => ({ ...p, cover: src }));
+      };
+
+      const saveReview = () => {
+        if (!draft.title.trim()) return;
+        setData((p) => ({ ...p, bookReviews: [{ id: 'rev-' + Date.now(), ...draft }, ...(p.bookReviews || [])] }));
+        setDraft({ title: '', author: '', tropes: '', rating: 5, spice: 4, impact: 4, thoughts: '', loved: '', didnt: '', quote: '', reread: 'Yes', cover: '' });
+      };
+
+      const delReview = (id) => setData((p) => ({ ...p, bookReviews: (p.bookReviews || []).filter((r) => r.id !== id) }));
+
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Book Review</h2>
+            <p className="text-xs font-sans text-[#E0A8B4]">Darker books, brighter days.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <div className="parchment-panel rounded-xl p-4 space-y-3 flex flex-col items-center">
+              <div onClick={() => fileRef.current?.click()}
+                className="w-full h-44 rounded-lg border-2 border-dashed border-[#7B1E32]/50 bg-white/50 flex items-center justify-center cursor-pointer overflow-hidden">
+                {draft.cover ? <img src={draft.cover} alt="" className="w-full h-full object-cover" /> : <span className="font-cinzel text-[11px]">+ Book Cover Here</span>}
+              </div>
+              <input ref={fileRef} type="file" accept="image/*" onChange={handleCover} className="hidden" />
+              <div className="w-full space-y-2 text-center">
+                <div>
+                  <div className="font-cinzel text-[10px] font-bold">RATING</div>
+                  {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setDraft({ ...draft, rating: n })} className="text-lg">{n <= draft.rating ? '★' : '☆'}</button>)}
+                </div>
+                <div>
+                  <div className="font-cinzel text-[10px] font-bold">SPICE LEVEL</div>
+                  {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setDraft({ ...draft, spice: n })} className={`text-lg ${n <= draft.spice ? '' : 'opacity-30'}`}>🔥</button>)}
+                </div>
+                <div>
+                  <div className="font-cinzel text-[10px] font-bold">EMOTIONAL IMPACT</div>
+                  {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setDraft({ ...draft, impact: n })} className="text-lg">{n <= draft.impact ? '♥' : '♡'}</button>)}
+                </div>
+              </div>
+            </div>
+            <GrimoireCard title="New Review" className="md:col-span-2 space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Book Title…" className="bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+                <input value={draft.author} onChange={(e) => setDraft({ ...draft, author: e.target.value })} placeholder="Author…" className="bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+              </div>
+              <input value={draft.tropes} onChange={(e) => setDraft({ ...draft, tropes: e.target.value })} placeholder="Genre / Subgenre / Tropes…" className="w-full bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+              <textarea rows={3} value={draft.thoughts} onChange={(e) => setDraft({ ...draft, thoughts: e.target.value })} placeholder="My thoughts…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <textarea rows={2} value={draft.loved} onChange={(e) => setDraft({ ...draft, loved: e.target.value })} placeholder="♥ What I loved…" className="bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+                <textarea rows={2} value={draft.didnt} onChange={(e) => setDraft({ ...draft, didnt: e.target.value })} placeholder="What I didn’t love…" className="bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+              </div>
+              <input value={draft.quote} onChange={(e) => setDraft({ ...draft, quote: e.target.value })} placeholder="Favorite Quote…" className="w-full bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-1.5 font-caveat text-base text-[#E2C285]" />
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-2">
+                  <span>Re-read?</span>
+                  {['Yes', 'Maybe', 'No'].map((opt) => (
+                    <button key={opt} type="button" onClick={() => setDraft({ ...draft, reread: opt })}
+                      className={`px-2 py-0.5 rounded border text-[11px] ${draft.reread === opt ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'border-[#5A3040]'}`}>{opt}</button>
+                  ))}
+                </div>
+                <button type="button" onClick={saveReview} className="px-4 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-white font-semibold">Save Review</button>
+              </div>
+            </GrimoireCard>
+          </div>
+
+          {reviews.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {reviews.map((r) => (
+                <GrimoireCard key={r.id} title={r.title} rightSlot={<button onClick={() => delReview(r.id)} className="text-xs text-[#E0A8B4]">✕</button>}>
+                  <div className="flex gap-3 font-sans text-xs">
+                    {r.cover && <img src={r.cover} alt="" className="w-20 h-28 object-cover rounded border border-[#E2C285]/60 shrink-0" />}
+                    <div className="space-y-1 flex-1">
+                      <div className="text-[#E0A8B4]">{r.author} {r.tropes ? `• ${r.tropes}` : ''}</div>
+                      <div>{'★'.repeat(r.rating)} • {'🔥'.repeat(r.spice)} • Re-read: {r.reread}</div>
+                      {r.thoughts && <p className="text-[#F7EFE6]/90">{r.thoughts}</p>}
+                      {r.quote && <p className="font-caveat text-base text-[#E2C285]">“{r.quote}”</p>}
+                    </div>
+                  </div>
+                </GrimoireCard>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------------- FAVORITE BOOK ---------------- */
+    function FavBookView({ data, setData }) {
+      const fb = data.favBook || DEFAULT_DATA.favBook;
+      const upd = (patch) => setData((p) => ({ ...p, favBook: { ...(p.favBook || DEFAULT_DATA.favBook), ...patch } }));
+      const fileRef = useRef(null);
+      const handleImg = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 700, 0.8);
+        upd({ cover: src });
+      };
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Favorite Book</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Some books stay with you forever.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <div className="parchment-panel rounded-xl p-4 space-y-2 flex flex-col items-center">
+              <div onClick={() => fileRef.current?.click()}
+                className="w-full h-56 rounded border-2 border-dashed border-[#7B1E32]/50 bg-white/50 flex items-center justify-center cursor-pointer overflow-hidden">
+                {fb.cover ? <img src={fb.cover} alt="" className="w-full h-full object-cover" /> : <span className="font-cinzel text-xs">+ Book Cover</span>}
+              </div>
+              <input ref={fileRef} type="file" accept="image/*" onChange={handleImg} className="hidden" />
+              <div className="text-xl text-[#7B1E32]">
+                {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => upd({ rating: n })}>{n <= (fb.rating || 0) ? '★' : '☆'}</button>)}
+              </div>
+            </div>
+            <GrimoireCard title="Book Details" className="md:col-span-2 space-y-2">
+              {['title', 'author', 'genre', 'published', 'pages', 'dateRead'].map((k) => (
+                <div key={k} className="flex items-center gap-2 border-b border-[#E2C285]/25 pb-1">
+                  <span className="font-cinzel text-[10px] uppercase text-[#E2C285] w-24">{k}:</span>
+                  <input value={fb[k] || ''} onChange={(e) => upd({ [k]: e.target.value })} className="flex-1 bg-transparent text-[#F7EFE6] focus:outline-none" />
+                </div>
+              ))}
+              <textarea rows={2} value={fb.quote || ''} onChange={(e) => upd({ quote: e.target.value })} placeholder="Favorite Quote(s)…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 font-caveat text-base text-[#E2C285]" />
+              <textarea rows={3} value={fb.why || ''} onChange={(e) => upd({ why: e.target.value })} placeholder="Why it’s my favorite…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- FAVORITE CHARACTER ---------------- */
+    function FavCharacterView({ data, setData }) {
+      const fc = data.favChar || DEFAULT_DATA.favChar;
+      const upd = (patch) => setData((p) => ({ ...p, favChar: { ...(p.favChar || DEFAULT_DATA.favChar), ...patch } }));
+      const fileRef = useRef(null);
+      const traits = ['Protective', 'Possessive', 'Morally Grey', 'Witty', 'Intelligent', 'Dangerous', 'Loyal', 'Vulnerable', 'Chaotic', 'Other'];
+      const dynamics = ['Enemies to Lovers', 'Slow Burn', 'Forbidden', 'Second Chance', 'Age Gap', 'Fake Dating', 'Who Did This To You?', 'Toxic (in the best way)'];
+      const handleImg = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        upd({ image: await compressImageFile(f, 700, 0.8) });
+      };
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Favorite Character</h2>
+            <p className="font-greatvibes text-3xl text-[#C84B66]">Morally grey, forever a favorite</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <div className="space-y-4">
+              <div className="parchment-panel rounded-xl p-4 flex flex-col items-center gap-2">
+                <div onClick={() => fileRef.current?.click()} className="w-full h-48 rounded border-2 border-dashed border-[#7B1E32]/50 bg-white/50 flex items-center justify-center cursor-pointer overflow-hidden">
+                  {fc.image ? <img src={fc.image} alt="" className="w-full h-full object-cover" /> : <span className="font-cinzel text-xs">+ Character Image</span>}
+                </div>
+                <input ref={fileRef} type="file" accept="image/*" onChange={handleImg} className="hidden" />
+                <div className="font-cinzel text-[10px] font-bold">OBSESSION LEVEL</div>
+                <div className="text-lg text-[#7B1E32]">
+                  {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => upd({ obsession: n })}>{n <= (fc.obsession || 0) ? '♥' : '♡'}</button>)}
+                </div>
+              </div>
+              <div className="parchment-panel rounded-xl p-4 space-y-1">
+                <div className="font-cinzel font-bold uppercase tracking-wider mb-1">Traits I Love</div>
+                {traits.map((t) => (
+                  <label key={t} className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" checked={!!fc.traits?.[t]} onChange={() => upd({ traits: { ...(fc.traits || {}), [t]: !fc.traits?.[t] } })} className="accent-[#7B1E32]" />
+                    <span>{t}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <GrimoireCard title="Character Profile" className="md:col-span-2 space-y-2.5">
+              {['name', 'book', 'series', 'author', 'nicknames', 'role'].map((k) => (
+                <div key={k} className="flex items-center gap-2 border-b border-[#E2C285]/25 pb-1">
+                  <span className="font-cinzel text-[10px] uppercase text-[#E2C285] w-24">{k}:</span>
+                  <input value={fc[k] || ''} onChange={(e) => upd({ [k]: e.target.value })} className="flex-1 bg-transparent text-[#F7EFE6] focus:outline-none" />
+                </div>
+              ))}
+              <textarea rows={2} value={fc.why || ''} onChange={(e) => upd({ why: e.target.value })} placeholder="Why I love them…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+              <textarea rows={2} value={fc.quotes || ''} onChange={(e) => upd({ quotes: e.target.value })} placeholder="Favorite Quotes…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 font-caveat text-base text-[#E2C285]" />
+              <div>
+                <div className="font-cinzel text-[10px] uppercase text-[#E2C285] mb-1">Relationship Dynamic:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {dynamics.map((d) => (
+                    <button key={d} type="button" onClick={() => upd({ dynamics: { ...(fc.dynamics || {}), [d]: !fc.dynamics?.[d] } })}
+                      className={`px-2 py-0.5 rounded border text-[11px] ${fc.dynamics?.[d] ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#110A10] border-[#5A3040] text-[#E0A8B4]'}`}>
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <textarea rows={2} value={fc.notes || ''} onChange={(e) => upd({ notes: e.target.value })} placeholder="Favorite scenes & additional thoughts…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- FAVORITE COUPLE ---------------- */
+    function FavCoupleView({ data, setData }) {
+      const fc = data.favCouple || DEFAULT_DATA.favCouple;
+      const upd = (patch) => setData((p) => ({ ...p, favCouple: { ...(p.favCouple || DEFAULT_DATA.favCouple), ...patch } }));
+      const fileRef = useRef(null);
+      const dynamics = ['Enemies to Lovers', 'Friends to Lovers', 'Forbidden', 'Slow Burn', 'Toxic (in the best way)', 'Grumpy / Sunshine', 'Opposites Attract', 'Second Chance'];
+      const handleImg = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        upd({ image: await compressImageFile(f, 700, 0.8) });
+      };
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Favorite Couple</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Two broken souls, a perfect kind of chaos.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <div className="space-y-4">
+              <div className="parchment-panel rounded-xl p-4 flex flex-col items-center gap-2">
+                <div onClick={() => fileRef.current?.click()} className="w-full h-48 rounded border-2 border-dashed border-[#7B1E32]/50 bg-white/50 flex items-center justify-center cursor-pointer overflow-hidden">
+                  {fc.image ? <img src={fc.image} alt="" className="w-full h-full object-cover" /> : <span className="font-cinzel text-xs">+ Couple Image</span>}
+                </div>
+                <input ref={fileRef} type="file" accept="image/*" onChange={handleImg} className="hidden" />
+                <div className="font-cinzel text-[10px] font-bold">MY RATING</div>
+                <div className="text-lg text-[#7B1E32]">
+                  {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => upd({ rating: n })}>{n <= (fc.rating || 0) ? '♥' : '♡'}</button>)}
+                </div>
+              </div>
+              <div className="parchment-panel rounded-xl p-4 space-y-1">
+                <div className="font-cinzel font-bold uppercase tracking-wider mb-1">Their Dynamic</div>
+                {dynamics.map((d) => (
+                  <label key={d} className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" checked={!!fc.dynamics?.[d]} onChange={() => upd({ dynamics: { ...(fc.dynamics || {}), [d]: !fc.dynamics?.[d] } })} className="accent-[#7B1E32]" />
+                    <span>{d}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <GrimoireCard title="Couple Details" className="md:col-span-2 space-y-2.5">
+              {['names', 'book', 'author', 'nicknames', 'tropes', 'firstMet', 'status'].map((k) => (
+                <div key={k} className="flex items-center gap-2 border-b border-[#E2C285]/25 pb-1">
+                  <span className="font-cinzel text-[10px] uppercase text-[#E2C285] w-24">{k}:</span>
+                  <input value={fc[k] || ''} onChange={(e) => upd({ [k]: e.target.value })} className="flex-1 bg-transparent text-[#F7EFE6] focus:outline-none" />
+                </div>
+              ))}
+              <textarea rows={2} value={fc.why || ''} onChange={(e) => upd({ why: e.target.value })} placeholder="Why I love them…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+              <textarea rows={2} value={fc.quotes || ''} onChange={(e) => upd({ quotes: e.target.value })} placeholder="Favorite Quotes…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 font-caveat text-base text-[#E2C285]" />
+              <textarea rows={2} value={fc.meaning || ''} onChange={(e) => upd({ meaning: e.target.value })} placeholder="What they mean to me & favorite moments…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- RED FLAG HALL OF FAME ---------------- */
+    function RedFlagsView({ data, setData }) {
+      const rf = data.redFlags || DEFAULT_DATA.redFlags;
+      const cats = [
+        { k: 'physical', label: 'Physical Red Flags' },
+        { k: 'emotional', label: 'Emotional Red Flags' },
+        { k: 'behavioral', label: 'Behavioral Red Flags' },
+        { k: 'relationship', label: 'Relationship Red Flags' },
+        { k: 'communication', label: 'Communication Red Flags' },
+        { k: 'dealbreakers', label: 'Ultimate Dealbreakers' },
+      ];
+      const [inputs, setInputs] = useState({});
+      const addItem = (k, e) => {
+        e.preventDefault();
+        const val = (inputs[k] || '').trim();
+        if (!val) return;
+        setData((p) => ({
+          ...p,
+          redFlags: { ...(p.redFlags || DEFAULT_DATA.redFlags), [k]: [{ id: 'rf-' + Date.now(), text: val, done: false }, ...(p.redFlags?.[k] || [])] },
+        }));
+        setInputs({ ...inputs, [k]: '' });
+      };
+      const toggleItem = (k, id) => setData((p) => ({
+        ...p,
+        redFlags: { ...(p.redFlags || DEFAULT_DATA.redFlags), [k]: (p.redFlags?.[k] || []).map((it) => it.id === id ? { ...it, done: !it.done } : it) },
+      }));
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#C84B66] tracking-[0.14em] uppercase">Red Flag Hall of Fame</h2>
+            <p className="text-xs font-sans italic text-[#E2C285]">Because toxic men make the best plot twists.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            {cats.map((c) => {
+              const list = rf[c.k] || [];
+              return (
+                <div key={c.k} className="tombstone-card p-4 pt-6 space-y-2">
+                  <div className="text-center font-cinzel text-[11px] font-bold uppercase tracking-wider text-[#7B1E32]">{c.label} ♥</div>
+                  <ul className="space-y-1.5 min-h-[80px]">
+                    {list.map((it) => (
+                      <li key={it.id} className="flex items-center gap-2">
+                        <input type="checkbox" checked={!!it.done} onChange={() => toggleItem(c.k, it.id)} className="accent-[#7B1E32]" />
+                        <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <form onSubmit={(e) => addItem(c.k, e)} className="flex gap-1 pt-1">
+                    <input value={inputs[c.k] || ''} onChange={(e) => setInputs({ ...inputs, [c.k]: e.target.value })}
+                      placeholder="Add flag…" className="flex-1 bg-white/70 border border-[#C9A96E] rounded px-2 py-1 text-[11px]" />
+                    <button type="submit" className="px-2 py-1 rounded bg-[#7B1E32] text-white text-[11px]">+</button>
+                  </form>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- TROPE TRACKER ---------------- */
+    function TropesView({ data, setData }) {
+      const checked = data.tropesChecked || {};
+      const lists = data.tropesLists || {};
+      const toggle = (t) => setData((p) => ({ ...p, tropesChecked: { ...(p.tropesChecked || {}), [t]: !p.tropesChecked?.[t] } }));
+      const updList = (k, v) => setData((p) => ({ ...p, tropesLists: { ...(p.tropesLists || {}), [k]: v } }));
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Trope Tracker</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Same tropes, different obsessions.</p>
+          </div>
+          <div className="parchment-panel rounded-xl p-4 font-sans text-xs">
+            <div className="font-cinzel font-bold uppercase tracking-wider text-center mb-3">♥ Romance Tropes ♥</div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              {DEFAULT_ROMANCE_TROPES.map((t) => (
+                <label key={t} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={!!checked[t]} onChange={() => toggle(t)} className="accent-[#7B1E32]" />
+                  <span>{t}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <GrimoireCard title="Favorite Tropes">
+              <textarea rows={4} value={lists.favorite || ''} onChange={(e) => updList('favorite', e.target.value)} className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+            <GrimoireCard title="Want to Read More">
+              <textarea rows={4} value={lists.wantMore || ''} onChange={(e) => updList('wantMore', e.target.value)} className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+            <GrimoireCard title="Tropes I’m Over">
+              <textarea rows={4} value={lists.overIt || ''} onChange={(e) => updList('overIt', e.target.value)} className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- END OF YEAR WRAPPED ---------------- */
+    function WrappedView({ data, setData }) {
+      const w = data.wrapped || DEFAULT_DATA.wrapped;
+      const upd = (k, v) => setData((p) => ({ ...p, wrapped: { ...(p.wrapped || {}), [k]: v } }));
+      const fields = [
+        { k: 'totalRead', label: 'Total Books Read' },
+        { k: 'favBook', label: 'Favorite Book of the Year' },
+        { k: 'favAuthor', label: 'Favorite Author' },
+        { k: 'favTrope', label: 'Most Read Trope' },
+        { k: 'favCouple', label: 'Favorite Couple' },
+        { k: 'spiciest', label: 'Spiciest Read' },
+        { k: 'bestTwist', label: 'Best Plot Twist' },
+        { k: 'mostUnforgettable', label: 'Most Unforgettable' },
+      ];
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">End of Year Reading Wrapped</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-sans text-xs">
+            {fields.map((f) => (
+              <div key={f.k} className="parchment-panel rounded-xl p-4 space-y-2">
+                <div className="font-cinzel text-[10px] font-bold uppercase text-[#7B1E32]">{f.label}</div>
+                <textarea rows={2} value={w[f.k] || ''} onChange={(e) => upd(f.k, e.target.value)}
+                  className="w-full bg-white/60 border border-[#C9A96E] rounded p-1.5 text-[#23191A]" />
+              </div>
+            ))}
+          </div>
+          <GrimoireCard title="Final Reading Reflections">
+            <textarea rows={4} value={w.notes || ''} onChange={(e) => upd('notes', e.target.value)}
+              className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2.5 text-xs font-sans text-[#F7EFE6]" placeholder="Your favorite reading memories of the year…" />
+          </GrimoireCard>
+        </div>
+      );
+    }
+
+
+    /* ---------------- BOOKS THAT MADE ME CRY ---------------- */
+    function MadeMeCryView({ data, setData }) {
+      const mc = data.madeMeCry || DEFAULT_DATA.madeMeCry;
+      const rows = mc.rows || DEFAULT_DATA.madeMeCry.rows;
+      const upd = (patch) => setData((p) => ({ ...p, madeMeCry: { ...(p.madeMeCry || DEFAULT_DATA.madeMeCry), ...patch } }));
+      const updRow = (id, patch) => upd({ rows: rows.map((r) => r.id === id ? { ...r, ...patch } : r) });
+      const feelOpts = ['Bawled my eyes out', 'Ugly cried', 'Sobbing in public', 'Tears on every page', 'Emotional damage', 'Still not over it'];
+
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Books That Made Me Cry</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Some stories break you. The best ones stay with you forever.</p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 font-sans text-xs">
+            <GrimoireCard title="Emotional Log" className="lg:col-span-3 overflow-x-auto">
+              <div className="min-w-[540px] space-y-1.5">
+                <div className="grid grid-cols-12 gap-1.5 font-cinzel text-[10px] uppercase text-[#E2C285] pb-1 border-b border-[#E2C285]/30">
+                  <div className="col-span-1">#</div>
+                  <div className="col-span-3">Book Title</div>
+                  <div className="col-span-2">Author</div>
+                  <div className="col-span-3">Why It Made Me Cry</div>
+                  <div className="col-span-3 text-center">Tears Level</div>
+                </div>
+                {rows.map((r, i) => (
+                  <div key={r.id} className="grid grid-cols-12 gap-1.5 items-center py-0.5 border-b border-[#5A3040]/40">
+                    <div className="col-span-1 text-[#E2C285] font-cinzel text-[11px]">{i + 1}.</div>
+                    <input value={r.title} onChange={(e) => updRow(r.id, { title: e.target.value })} placeholder="Title…"
+                      className="col-span-3 bg-transparent text-[#F7EFE6] focus:outline-none px-1 py-0.5" />
+                    <input value={r.author} onChange={(e) => updRow(r.id, { author: e.target.value })} placeholder="Author…"
+                      className="col-span-2 bg-transparent text-[#E0A8B4] focus:outline-none px-1 py-0.5" />
+                    <input value={r.why} onChange={(e) => updRow(r.id, { why: e.target.value })} placeholder="Reason…"
+                      className="col-span-3 bg-transparent text-[#F7EFE6] focus:outline-none px-1 py-0.5" />
+                    <div className="col-span-3 flex justify-center gap-0.5">
+                      {[1,2,3,4,5].map((n) => (
+                        <button key={n} type="button" onClick={() => updRow(r.id, { tears: r.tears === n ? 0 : n })}
+                          className={`text-sm ${n <= (r.tears || 0) ? 'opacity-100' : 'opacity-25'}`}>💧</button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </GrimoireCard>
+            <div className="parchment-panel rounded-xl p-4 space-y-3">
+              <div>
+                <div className="font-cinzel font-bold uppercase tracking-wider text-[11px] mb-2">The Feels Were Real</div>
+                <div className="space-y-1.5">
+                  {feelOpts.map((opt) => (
+                    <label key={opt} className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={!!mc.feels?.[opt]}
+                        onChange={() => upd({ feels: { ...(mc.feels || {}), [opt]: !mc.feels?.[opt] } })}
+                        className="accent-[#7B1E32]" />
+                      <span>{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="font-cinzel font-bold uppercase tracking-wider text-[10px] mb-1">What Hit Me The Hardest?</div>
+                <textarea rows={4} value={mc.hitHardest || ''} onChange={(e) => upd({ hitHardest: e.target.value })}
+                  className="w-full bg-white/70 border border-[#C9A96E] rounded p-2 text-[#23191A]" />
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <GrimoireCard title="The Moment That Broke Me">
+              <textarea rows={3} value={mc.momentBrokeMe || ''} onChange={(e) => upd({ momentBrokeMe: e.target.value })}
+                className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+            <GrimoireCard title="A Quote That Made Me Cry">
+              <textarea rows={3} value={mc.quoteCry || ''} onChange={(e) => upd({ quoteCry: e.target.value })}
+                placeholder="“…”" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 font-caveat text-base text-[#E2C285]" />
+            </GrimoireCard>
+            <GrimoireCard title="I’ll Never Forget This Book Because">
+              <textarea rows={3} value={mc.neverForget || ''} onChange={(e) => upd({ neverForget: e.target.value })}
+                className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- MY DARK ROMANCE BUCKET LIST ---------------- */
+    function BucketListView({ data, setData }) {
+      const bl = data.bucketList || DEFAULT_DATA.bucketList;
+      const upd = (patch) => setData((p) => ({ ...p, bucketList: { ...(p.bucketList || DEFAULT_DATA.bucketList), ...patch } }));
+      const [newInputs, setNewInputs] = useState({ booksToRead: '', bookBoyfriends: '', buyNoMatterWhat: '' });
+
+      const addItem = (key, e) => {
+        e.preventDefault();
+        const val = (newInputs[key] || '').trim();
+        if (!val) return;
+        upd({ [key]: [{ id: key + '-' + Date.now(), text: val, done: false }, ...(bl[key] || [])] });
+        setNewInputs({ ...newInputs, [key]: '' });
+      };
+      const toggleItem = (key, id) => upd({ [key]: (bl[key] || []).map((it) => it.id === id ? { ...it, done: !it.done } : it) });
+
+      const thingsList = ['Possessive MMC', 'Morally grey / villain MMC', 'Touch her and die', 'Forced proximity', 'Secret society', 'Stalker / obsession', 'Age gap', 'Why choose', 'Dark pasts', 'Smut that wrecks me'];
+      const subgenreList = ['Mafia', 'Bratva', 'Biker', 'Bully', 'Enemies to Lovers', 'Captured / Captor', 'Revenge', 'Stalker', 'Stepbrother', 'Teacher / Student', 'Forbidden', 'Sports', 'Dark Academia', 'Reverse Harem', 'Apocalypse'];
+      const favs = Array.isArray(bl.favorites) && bl.favorites.length === 10 ? bl.favorites : Array.from({ length: 10 }, () => '');
+
+      return (
+        <div className="space-y-4">
+          <div className="text-center border-b border-[#E2C285]/35 pb-3">
+            <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">My Dark Romance Bucket List</h2>
+            <p className="text-xs font-sans italic text-[#E0A8B4]">Because obsession, chaos, and morally grey men live here.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <GrimoireCard title="Books I Need To Read">
+              <ul className="space-y-1.5 mb-2 min-h-[90px]">
+                {(bl.booksToRead || []).map((it) => (
+                  <li key={it.id} className="flex items-center gap-2">
+                    <input type="checkbox" checked={!!it.done} onChange={() => toggleItem('booksToRead', it.id)} className="accent-[#7B1E32]" />
+                    <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={(e) => addItem('booksToRead', e)} className="flex gap-1.5">
+                <input value={newInputs.booksToRead} onChange={(e) => setNewInputs({ ...newInputs, booksToRead: e.target.value })}
+                  placeholder="Add book…" className="flex-1 bg-[#110A10] border border-[#5A3040] rounded px-2 py-1 text-[#F7EFE6]" />
+                <button type="submit" className="px-2.5 py-1 rounded bg-[#7B1E32] border border-[#E2C285] text-white">+</button>
+              </form>
+            </GrimoireCard>
+            <GrimoireCard title="Tropes I Need More Of">
+              <textarea rows={6} value={bl.tropesMore || ''} onChange={(e) => upd({ tropesMore: e.target.value })}
+                placeholder="List tropes you’re craving…" className="w-full bg-[#110A10] border border-[#5A3040] rounded p-2 text-[#F7EFE6]" />
+            </GrimoireCard>
+            <GrimoireCard title="Book Boyfriends I Want To Meet">
+              <ul className="space-y-1.5 mb-2 min-h-[90px]">
+                {(bl.bookBoyfriends || []).map((it) => (
+                  <li key={it.id} className="flex items-center gap-2">
+                    <input type="checkbox" checked={!!it.done} onChange={() => toggleItem('bookBoyfriends', it.id)} className="accent-[#7B1E32]" />
+                    <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={(e) => addItem('bookBoyfriends', e)} className="flex gap-1.5">
+                <input value={newInputs.bookBoyfriends} onChange={(e) => setNewInputs({ ...newInputs, bookBoyfriends: e.target.value })}
+                  placeholder="Add name…" className="flex-1 bg-[#110A10] border border-[#5A3040] rounded px-2 py-1 text-[#F7EFE6]" />
+                <button type="submit" className="px-2.5 py-1 rounded bg-[#7B1E32] border border-[#E2C285] text-white">+</button>
+              </form>
+            </GrimoireCard>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans text-xs">
+            <div className="parchment-panel rounded-xl p-4 space-y-1.5">
+              <div className="font-cinzel font-bold uppercase tracking-wider text-[11px] mb-2">Things I Want In A Dark Romance</div>
+              {thingsList.map((t) => (
+                <label key={t} className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={!!bl.thingsWanted?.[t]}
+                    onChange={() => upd({ thingsWanted: { ...(bl.thingsWanted || {}), [t]: !bl.thingsWanted?.[t] } })} className="accent-[#7B1E32]" />
+                  <span>{t}</span>
+                </label>
+              ))}
+            </div>
+            <div className="parchment-panel rounded-xl p-4 space-y-1.5">
+              <div className="font-cinzel font-bold uppercase tracking-wider text-[11px] mb-2">Subgenres To Explore</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {subgenreList.map((s) => (
+                  <label key={s} className="flex items-center gap-1.5 cursor-pointer text-[11px]">
+                    <input type="checkbox" checked={!!bl.subgenres?.[s]}
+                      onChange={() => upd({ subgenres: { ...(bl.subgenres || {}), [s]: !bl.subgenres?.[s] } })} className="accent-[#7B1E32]" />
+                    <span>{s}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <GrimoireCard title="Favorite Dark Romance Reads (Top 10)">
+              <div className="space-y-1">
+                {favs.map((val, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="text-[#E2C285] font-cinzel text-[10px] w-4">{idx + 1}.</span>
+                    <input value={val} onChange={(e) => {
+                      const next = [...favs]; next[idx] = e.target.value; upd({ favorites: next });
+                    }} placeholder="Book title…" className="flex-1 bg-transparent border-b border-[#5A3040]/60 py-0.5 text-[#F7EFE6] focus:outline-none" />
+                  </div>
+                ))}
+              </div>
+            </GrimoireCard>
+          </div>
+          <GrimoireCard title="Books I’ll Buy No Matter What" className="font-sans text-xs">
+            <ul className="space-y-1.5 mb-2 flex flex-wrap gap-3">
+              {(bl.buyNoMatterWhat || []).map((it) => (
+                <li key={it.id} className="flex items-center gap-1.5 bg-[#110A10] border border-[#5A3040] rounded-full px-3 py-1">
+                  <input type="checkbox" checked={!!it.done} onChange={() => toggleItem('buyNoMatterWhat', it.id)} className="accent-[#7B1E32]" />
+                  <span className={it.done ? 'line-through opacity-50' : ''}>{it.text}</span>
+                </li>
+              ))}
+            </ul>
+            <form onSubmit={(e) => addItem('buyNoMatterWhat', e)} className="flex gap-2 max-w-md">
+              <input value={newInputs.buyNoMatterWhat} onChange={(e) => setNewInputs({ ...newInputs, buyNoMatterWhat: e.target.value })}
+                placeholder="Add auto-buy title or author…" className="flex-1 bg-[#110A10] border border-[#5A3040] rounded px-2.5 py-1.5 text-[#F7EFE6]" />
+              <button type="submit" className="px-3 py-1.5 rounded bg-[#7B1E32] border border-[#E2C285] text-white">Add</button>
+            </form>
+          </GrimoireCard>
+        </div>
+      );
+    }
+
+    /* ---------------- SPICE & DARKNESS TRACKER ---------------- */
+    function SpiceDarknessView({ data, setData }) {
+      const rows = data.spiceDarkness || DEFAULT_DATA.spiceDarkness;
+      const updRow = (id, patch) => setData((p) => ({
+        ...p,
+        spiceDarkness: (p.spiceDarkness || DEFAULT_DATA.spiceDarkness).map((r) => r.id === id ? { ...r, ...patch } : r),
+      }));
+      const addRow = () => setData((p) => ({
+        ...p,
+        spiceDarkness: [...(p.spiceDarkness || DEFAULT_DATA.spiceDarkness), { id: 'sd-' + Date.now(), title: '', author: '', spice: 0, darkness: 0, rating: 0 }],
+      }));
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/35 pb-3">
+            <div>
+              <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Spice & Darkness</h2>
+              <p className="text-xs font-sans italic text-[#E0A8B4]">How dark, how hot?</p>
+            </div>
+            <button type="button" onClick={addRow} className="px-3 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-xs font-sans text-white">+ Add Book Row</button>
+          </div>
+          <GrimoireCard title="Spice • Darkness • Rating Log" className="overflow-x-auto font-sans text-xs">
+            <div className="min-w-[660px] space-y-2">
+              <div className="grid grid-cols-12 gap-2 font-cinzel text-[10px] uppercase text-[#E2C285] pb-1.5 border-b border-[#E2C285]/30">
+                <div className="col-span-1">#</div>
+                <div className="col-span-3">Book Title</div>
+                <div className="col-span-2">Author</div>
+                <div className="col-span-2 text-center">Spice (🌶️)</div>
+                <div className="col-span-2 text-center">Darkness (💀)</div>
+                <div className="col-span-2 text-center">Rating (★)</div>
+              </div>
+              {rows.map((r, i) => (
+                <div key={r.id} className="grid grid-cols-12 gap-2 items-center py-1 border-b border-[#5A3040]/40">
+                  <div className="col-span-1 text-[#E2C285] font-cinzel">{i + 1}.</div>
+                  <input value={r.title} onChange={(e) => updRow(r.id, { title: e.target.value })} placeholder="Book title…"
+                    className="col-span-3 bg-transparent text-[#F7EFE6] focus:outline-none px-1 py-0.5" />
+                  <input value={r.author} onChange={(e) => updRow(r.id, { author: e.target.value })} placeholder="Author…"
+                    className="col-span-2 bg-transparent text-[#E0A8B4] focus:outline-none px-1 py-0.5" />
+                  <div className="col-span-2 flex justify-center gap-0.5">
+                    {[1,2,3,4,5].map((n) => (
+                      <button key={n} type="button" onClick={() => updRow(r.id, { spice: r.spice === n ? 0 : n })}
+                        className={`text-sm ${n <= (r.spice || 0) ? 'opacity-100' : 'opacity-25'}`}>🌶️</button>
+                    ))}
+                  </div>
+                  <div className="col-span-2 flex justify-center gap-0.5">
+                    {[1,2,3,4,5].map((n) => (
+                      <button key={n} type="button" onClick={() => updRow(r.id, { darkness: r.darkness === n ? 0 : n })}
+                        className={`text-sm ${n <= (r.darkness || 0) ? 'opacity-100' : 'opacity-25'}`}>💀</button>
+                    ))}
+                  </div>
+                  <div className="col-span-2 flex justify-center gap-0.5">
+                    {[1,2,3,4,5].map((n) => (
+                      <button key={n} type="button" onClick={() => updRow(r.id, { rating: r.rating === n ? 0 : n })}
+                        className={`text-sm ${n <= (r.rating || 0) ? 'text-[#E2C285]' : 'text-[#5A3040]'}`}>★</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </GrimoireCard>
+        </div>
+      );
+    }
+
+    /* ---------------- VILLAINS I'D CHOOSE ---------------- */
+    function VillainsView({ data, setData }) {
+      const villains = data.villains || DEFAULT_DATA.villains;
+      const upd = (id, patch) => setData((p) => ({
+        ...p,
+        villains: (p.villains || DEFAULT_DATA.villains).map((v) => v.id === id ? { ...v, ...patch } : v),
+      }));
+      const addVillain = () => setData((p) => ({
+        ...p,
+        villains: [...(p.villains || DEFAULT_DATA.villains), { id: 'v-' + Date.now(), name: '', book: '', redFlag: '', whyChoose: '' }],
+      }));
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/35 pb-3">
+            <div>
+              <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Villains I’d Choose</h2>
+              <p className="font-greatvibes text-3xl text-[#C84B66]">Morally grey men</p>
+            </div>
+            <button type="button" onClick={addVillain} className="px-3 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-xs font-sans text-white">+ Add Villain</button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-sans text-xs">
+            {villains.map((v) => (
+              <div key={v.id} className="parchment-panel rounded-2xl p-4 space-y-2">
+                <div className="text-center font-cinzel text-xs font-bold text-[#7B1E32]">🗡️</div>
+                <input value={v.name} onChange={(e) => upd(v.id, { name: e.target.value })} placeholder="Name…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-1 font-semibold focus:outline-none" />
+                <input value={v.book} onChange={(e) => upd(v.id, { book: e.target.value })} placeholder="Book…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-1 focus:outline-none" />
+                <input value={v.redFlag} onChange={(e) => upd(v.id, { redFlag: e.target.value })} placeholder="Red Flag…"
+                  className="w-full bg-transparent border-b border-[#23191A]/35 py-1 focus:outline-none" />
+                <div>
+                  <label className="block font-serif-editorial italic text-[11px] font-bold text-[#7B1E32] mt-1">Why I’d still choose him:</label>
+                  <textarea rows={2} value={v.whyChoose} onChange={(e) => upd(v.id, { whyChoose: e.target.value })}
+                    className="w-full bg-white/60 border border-[#C9A96E] rounded p-1.5 text-[#23191A] mt-0.5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+
+    /* ---------------- DARK ROMANCE COLORING BOOK ---------------- */
+    function ColoringView({ data, setData }) {
+      const store = data.coloringPages || { activeIdx: 0, items: [] };
+      const items = store.items || [];
+      const activeIdx = Math.min(store.activeIdx || 0, Math.max(0, items.length - 1));
+      const activePage = items[activeIdx] || null;
+
+      const [color, setColor] = useState('#7B1E32');
+      const [brushSize, setBrushSize] = useState(18);
+      const [isEraser, setIsEraser] = useState(false);
+      const [opacity, setOpacity] = useState(0.85);
+      const canvasRef = useRef(null);
+      const fileRef = useRef(null);
+      const drawingRef = useRef(false);
+      const [undoStack, setUndoStack] = useState([]);
+
+      const PALETTE_GROUPS = [
+        { name: 'Dark Romance & Gothic', colors: [
+          '#140C14', '#2D1119', '#4A1220', '#7B1E32', '#9B1B30', '#C41E3A', '#E11D48', '#881337',
+          '#3B182E', '#581C87', '#6B21A8', '#1E1B4B', '#172554', '#0F172A', '#1F2937', '#374151'
+        ]},
+        { name: 'Warm Golds, Ambers & Earth', colors: [
+          '#FEF3C7', '#FDE68A', '#FCD34D', '#E2C285', '#D4AF37', '#C9A96E', '#B45309', '#92400E',
+          '#D97706', '#EA580C', '#C2410C', '#7C2D12', '#5C3A21', '#451A03', '#78716C', '#44403C'
+        ]},
+        { name: 'Roses, Pinks & Mauves', colors: [
+          '#FFF1F2', '#FFE4E6', '#FECDD3', '#FDA4AF', '#FB7185', '#F43F5E', '#E0A8B4', '#D8B4C4',
+          '#DB2777', '#BE185D', '#9D174D', '#F5D0FE', '#F0ABFC', '#E879F9', '#C026D3', '#86198F'
+        ]},
+        { name: 'Lilacs, Violets & Purples', colors: [
+          '#F3E8FF', '#E9D5FF', '#D8B4FE', '#C8A2C8', '#C084FC', '#A855F7', '#9333EA', '#7E22CE',
+          '#6366F1', '#818CF8', '#A5B4FC', '#C7D2FE', '#4C1D95', '#312E81', '#4338CA', '#3730A3'
+        ]},
+        { name: 'Teals, Blues & Night Sky', colors: [
+          '#E0F2FE', '#BAE6FD', '#7DD3FC', '#38BDF8', '#0EA5E9', '#0284C7', '#0369A1', '#0C4A6E',
+          '#CCFBF1', '#99F6E4', '#5EEAD4', '#2DD4BF', '#14B8A6', '#0F766E', '#115E59', '#134E4A'
+        ]},
+        { name: 'Greens, Moss & Forest', colors: [
+          '#DCFCE7', '#BBF7D0', '#86EFAC', '#4ADE80', '#22C55E', '#16A34A', '#15803D', '#166534',
+          '#3D5245', '#4D7C0F', '#65A30D', '#84CC16', '#A3E635', '#D9F99D', '#3F6212', '#1A2E05'
+        ]},
+        { name: 'Skin Tones, Creams & Neutrals', colors: [
+          '#FFFFFF', '#F7EFE6', '#F3D7C3', '#E8C3A5', '#D9A782', '#C68642', '#A1662F', '#8D5524',
+          '#6B3E26', '#4A2B1D', '#E5E7EB', '#D1D5DB', '#9CA3AF', '#6B7280', '#4B5563', '#000000'
+        ]},
+      ];
+      const [activeGroup, setActiveGroup] = useState(0);
+
+      // Load saved paint layer whenever activePage changes
+      useEffect(() => {
+        if (!canvasRef.current) return;
+        const ctx = canvasRef.current.getContext('2d');
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        if (activePage && activePage.paint) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0);
+          img.src = activePage.paint;
+        }
+        setUndoStack([]);
+      }, [activePage?.id]);
+
+      const handleUpload = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const added = [];
+        for (const f of files) {
+          const src = await compressImageFile(f, 1100, 0.85);
+          added.push({ id: 'cp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name: f.name.replace(/\.[^/.]+$/, ''), src, paint: '' });
+        }
+        setData((p) => {
+          const prevItems = p.coloringPages?.items || [];
+          return { ...p, coloringPages: { activeIdx: prevItems.length, items: [...prevItems, ...added] } };
+        });
+        e.target.value = '';
+      };
+
+      const savePaint = () => {
+        if (!canvasRef.current || !activePage) return;
+        const paint = canvasRef.current.toDataURL('image/png');
+        setData((p) => {
+          const prevItems = p.coloringPages?.items || [];
+          return {
+            ...p,
+            coloringPages: {
+              ...(p.coloringPages || {}),
+              items: prevItems.map((it) => it.id === activePage.id ? { ...it, paint } : it),
+            },
+          };
+        });
+      };
+
+      const getPt = (e) => {
+        const rect = canvasRef.current.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return {
+          x: (t.clientX - rect.left) * (canvasRef.current.width / rect.width),
+          y: (t.clientY - rect.top) * (canvasRef.current.height / rect.height),
+        };
+      };
+
+      const startDraw = (e) => {
+        if (!activePage) return;
+        e.preventDefault();
+        setUndoStack((s) => [...s.slice(-19), canvasRef.current.toDataURL('image/png')]);
+        drawingRef.current = true;
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        ctx.globalAlpha = isEraser ? 1 : opacity;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = brushSize;
+      };
+
+      const moveDraw = (e) => {
+        if (!drawingRef.current || !activePage) return;
+        e.preventDefault();
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      };
+
+      const endDraw = () => {
+        if (!drawingRef.current) return;
+        drawingRef.current = false;
+        savePaint();
+      };
+
+      const clearPaint = () => {
+        if (!canvasRef.current || !activePage) return;
+        setUndoStack((s) => [...s.slice(-19), canvasRef.current.toDataURL('image/png')]);
+        canvasRef.current.getContext('2d').clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        savePaint();
+      };
+
+      const undoColoring = () => {
+        if (!canvasRef.current || !activePage || undoStack.length === 0) return;
+        const prev = undoStack[undoStack.length - 1];
+        setUndoStack((s) => s.slice(0, -1));
+        const ctx = canvasRef.current.getContext('2d');
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0);
+          savePaint();
+        };
+        img.src = prev;
+      };
+
+      const deletePage = (id) => {
+        setData((p) => {
+          const next = (p.coloringPages?.items || []).filter((it) => it.id !== id);
+          return { ...p, coloringPages: { activeIdx: 0, items: next } };
+        });
+      };
+
+      return (
+        <div className="space-y-4 font-sans">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2C285]/35 pb-3">
+            <div>
+              <h2 className="font-cinzel text-3xl text-[#E2C285] tracking-[0.14em] uppercase">Dark Romance Coloring</h2>
+              <p className="text-xs italic text-[#E0A8B4]">Upload any black & white line art and color underneath with your Apple Pencil or finger.</p>
+            </div>
+            <button type="button" onClick={() => fileRef.current?.click()}
+              className="px-3.5 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-xs text-white font-semibold">
+              + Upload Coloring Page(s)
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" multiple onChange={handleUpload} className="hidden" />
+          </div>
+
+          {items.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {items.map((it, idx) => (
+                <div key={it.id} className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs cursor-pointer ${idx === activeIdx ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#140B11] border-[#5A3040] text-[#E0A8B4]'}`}>
+                  <button type="button" onClick={() => setData((p) => ({ ...p, coloringPages: { ...(p.coloringPages || {}), activeIdx: idx } }))}>
+                    {it.name || `Page ${idx + 1}`}
+                  </button>
+                  <button type="button" onClick={() => deletePage(it.id)} className="text-[10px] opacity-70 hover:opacity-100 ml-1">✕</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!activePage ? (
+            <div onClick={() => fileRef.current?.click()}
+              className="cursor-pointer rounded-2xl border-2 border-dashed border-[#E2C285]/60 bg-[#140B11]/70 min-h-[380px] flex flex-col items-center justify-center p-8 text-center space-y-3 hover:border-[#E2C285] transition">
+              <div className="text-5xl">🎨</div>
+              <div className="font-cinzel text-lg text-[#E2C285] tracking-wider uppercase">No Coloring Pages Yet</div>
+              <p className="text-xs text-[#E0A8B4] max-w-sm">Tap here to upload your dark romance coloring screenshots from Photos. Your black lines stay sharp on top using multiply blend mode while you color underneath!</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Color & Brush Bar */}
+              <div className="rounded-xl p-3 bg-[#140B11] border border-[#E2C285]/60 space-y-2.5 text-xs">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {PALETTE_GROUPS.map((g, gi) => (
+                      <button key={g.name} type="button" onClick={() => setActiveGroup(gi)}
+                        className={`shrink-0 px-2.5 py-1 rounded-full border text-[10px] font-cinzel uppercase tracking-wider transition ${activeGroup === gi ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#1F1218] border-[#5A3040] text-[#E0A8B4]'}`}>
+                        {g.name}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {PALETTE_GROUPS[activeGroup].colors.map((hex) => (
+                      <button key={hex} type="button" title={hex}
+                        onClick={() => { setColor(hex); setIsEraser(false); }}
+                        className={`w-6 h-6 rounded-full border transition ${!isEraser && color === hex ? 'border-white scale-115 ring-2 ring-[#E2C285]' : 'border-white/30'}`}
+                        style={{ backgroundColor: hex }} />
+                    ))}
+                    <label className="flex items-center gap-1 ml-1 text-[10px] text-[#E0A8B4]">
+                      <span>Custom</span>
+                      <input type="color" value={color} onChange={(e) => { setColor(e.target.value); setIsEraser(false); }}
+                        className="w-6 h-6 bg-transparent cursor-pointer rounded" title="Custom Color" />
+                    </label>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#5A3040]/50">
+                  <label className="flex items-center gap-1.5 text-[#E0A8B4]">
+                    <span>Size ({brushSize})</span>
+                    <input type="range" min="3" max="50" value={brushSize} onChange={(e) => setBrushSize(Number(e.target.value))} className="w-24 accent-[#E2C285]" />
+                  </label>
+                  <label className="flex items-center gap-1.5 text-[#E0A8B4]">
+                    <span>Opacity ({Math.round(opacity * 100)}%)</span>
+                    <input type="range" min="0.15" max="1" step="0.05" value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} className="w-24 accent-[#E2C285]" />
+                  </label>
+                  <button type="button" onClick={undoColoring} disabled={undoStack.length === 0}
+                    className="px-3 py-1 rounded-full border bg-[#1F1218] border-[#E2C285]/60 text-[#E2C285] disabled:opacity-30">
+                    ↩ Undo
+                  </button>
+                  <button type="button" onClick={() => setIsEraser((v) => !v)}
+                    className={`px-3 py-1 rounded-full border ${isEraser ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#1F1218] border-[#5A3040] text-[#E0A8B4]'}`}>
+                    {isEraser ? 'Eraser ON' : 'Eraser'}
+                  </button>
+                  <button type="button" onClick={clearPaint}
+                    className="px-3 py-1 rounded-full bg-[#1F1218] border border-[#7B1E32] text-[#F2B8C2]">
+                    Clear Colors
+                  </button>
+                  <button type="button" onClick={() => {
+                    if (!canvasRef.current || !activePage) return;
+                    const out = document.createElement('canvas');
+                    out.width = canvasRef.current.width;
+                    out.height = canvasRef.current.height;
+                    const ctx = out.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, out.width, out.height);
+                    ctx.drawImage(canvasRef.current, 0, 0);
+                    const lineImg = new Image();
+                    lineImg.onload = () => {
+                      ctx.globalCompositeOperation = 'multiply';
+                      ctx.drawImage(lineImg, 0, 0, out.width, out.height);
+                      const a = document.createElement('a');
+                      a.download = (activePage.name || 'coloring-page') + '.png';
+                      a.href = out.toDataURL('image/png');
+                      a.click();
+                    };
+                    lineImg.src = activePage.src;
+                  }}
+                    className="px-3 py-1 rounded-full bg-[#E2C285] text-[#1B0F17] font-semibold">
+                    ⬇ Save Artwork
+                  </button>
+                </div>
+              </div>
+
+              {/* Layered Canvas: Paint Layer underneath, Line Art multiplied on top */}
+              <div className="relative mx-auto w-full max-w-2xl rounded-xl overflow-hidden border-2 border-[#E2C285] bg-white shadow-2xl select-none">
+                <canvas
+                  ref={canvasRef}
+                  width={900}
+                  height={1125}
+                  onMouseDown={startDraw} onMouseMove={moveDraw} onMouseUp={endDraw} onMouseLeave={endDraw}
+                  onTouchStart={startDraw} onTouchMove={moveDraw} onTouchEnd={endDraw}
+                  className="w-full h-auto block touch-none cursor-crosshair"
+                />
+                <img
+                  src={activePage.src}
+                  alt={activePage.name}
+                  className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+                  style={{ mixBlendMode: 'multiply' }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ---------------- STICKERS & DESIGN STUDIO ---------------- */
+    function DesignStudioView({ data, setData }) {
+      const items = data.studioItems || [];
+      const [selectedId, setSelectedId] = useState(null);
+      const [dragging, setDragging] = useState(null);
+      const fileRef = useRef(null);
+      const selectedItem = items.find((i) => i.id === selectedId);
+      const setItems = (fn) => setData((p) => ({ ...p, studioItems: typeof fn === 'function' ? fn(p.studioItems || []) : fn }));
+      const updItem = (id, patch) => setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+      const delItem = (id) => { setItems((prev) => prev.filter((it) => it.id !== id)); setSelectedId(null); };
+
+      const addSticker = (stk) => {
+        const id = 'stk-' + Date.now();
+        setItems((p) => [...p, { id, kind: stk.badge ? 'badge' : 'emoji', text: stk.badge || stk.char, x: 70 + Math.random() * 60, y: 70 + Math.random() * 60, size: stk.badge ? 14 : 46, color: '#FAF6FC', bg: '#7B1E32', rotation: 0 }]);
+        setSelectedId(id);
+      };
+
+      const addPhoto = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const src = await compressImageFile(f, 800, 0.78);
+        const id = 'img-' + Date.now();
+        setItems((p) => [...p, { id, kind: 'image', src, x: 80, y: 80, w: 180, rotation: 0 }]);
+        setSelectedId(id);
+      };
+
+      const onDown = (e, it) => {
+        e.stopPropagation();
+        setSelectedId(it.id);
+        const pt = e.touches ? e.touches[0] : e;
+        setDragging({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        updItem(dragging.id, { x: Math.max(0, dragging.ox + pt.clientX - dragging.sx), y: Math.max(0, dragging.oy + pt.clientY - dragging.sy) });
+      };
+
+      return (
+        <div className="space-y-3 font-sans">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-cinzel text-xl text-[#E2C285]">🪄 Book Junk Journal Collage Studio</h2>
+            <button type="button" onClick={() => fileRef.current?.click()} className="px-3 py-1 rounded-full text-xs bg-[#E2C285] text-[#1B0F17] font-semibold">📷 Add Photo / Cutout</button>
+            <input ref={fileRef} type="file" accept="image/*" onChange={addPhoto} className="hidden" />
+          </div>
+          <div className="bg-[#140B11] border border-[#E2C285]/50 rounded-lg p-2.5 flex items-center gap-2 overflow-x-auto">
+            {BOOK_STICKERS.map((s) => (
+              <button key={s.id} type="button" onClick={() => addSticker(s)}
+                className="shrink-0 px-2.5 py-1.5 rounded bg-[#1F1218] border border-[#5A3040] hover:border-[#E2C285] text-xs text-[#F7EFE6] flex items-center gap-1">
+                {s.char && <span className="text-lg">{s.char}</span>}
+                <span className="text-[10px]">{s.label}</span>
+              </button>
+            ))}
+          </div>
+          {selectedItem && (
+            <div className="bg-[#2B111C] border border-[#E2C285] rounded-lg p-2.5 flex flex-wrap items-center gap-3 text-xs">
+              <span className="uppercase text-[10px] text-[#E2C285]">Editing {selectedItem.kind}</span>
+              <label>Size <input type="range" min="12" max="110" value={selectedItem.size || selectedItem.w || 40} onChange={(e) => updItem(selectedItem.id, selectedItem.kind === 'image' ? { w: Number(e.target.value) * 2 } : { size: Number(e.target.value) })} className="w-20 accent-[#E2C285]" /></label>
+              <label>Rotate <input type="range" min="-45" max="45" value={selectedItem.rotation || 0} onChange={(e) => updItem(selectedItem.id, { rotation: Number(e.target.value) })} className="w-20 accent-[#E2C285]" /></label>
+              <button type="button" onClick={() => delItem(selectedItem.id)} className="px-2 py-0.5 rounded bg-[#7B1E32] text-white">Delete</button>
+            </div>
+          )}
+          <div onClick={() => setSelectedId(null)} onMouseMove={onMove} onMouseUp={() => setDragging(null)} onTouchMove={onMove} onTouchEnd={() => setDragging(null)}
+            className="relative w-full h-[460px] rounded-xl border-2 border-[#E2C285]/70 studio-canvas-bg overflow-hidden touch-none select-none"
+            style={{ backgroundColor: data.studioBg || '#1B0F17' }}>
+            {items.map((it) => (
+              <div key={it.id} onMouseDown={(e) => onDown(e, it)} onTouchStart={(e) => onDown(e, it)}
+                style={{ position: 'absolute', left: it.x, top: it.y, transform: `rotate(${it.rotation || 0}deg)`, cursor: 'grab', outline: selectedId === it.id ? '2px dashed #E2C285' : 'none' }}>
+                {it.kind === 'emoji' && <span style={{ fontSize: it.size, lineHeight: 1 }}>{it.text}</span>}
+                {it.kind === 'badge' && (
+                  <div className="px-3 py-1.5 rounded-lg border border-[#E2C285] shadow-lg font-cinzel text-center"
+                    style={{ backgroundColor: it.bg, color: it.color, fontSize: it.size }}>
+                    {it.text}
+                  </div>
+                )}
+                {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w, borderRadius: '8px', border: '2px solid #E2C285' }} />}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- CROSS-DEVICE SYNC (iPHONE ↔ iPAD) ---------------- */
+    function SyncModal({ open, onClose, data, setData }) {
+      const [status, setStatus] = useState('');
+      const [syncCode, setSyncCode] = useState('');
+      const fileRef = useRef(null);
+      if (!open) return null;
+
+      const exportToFile = () => {
+        try {
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `book-junk-journal-sync-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          setStatus('Saved! Save that file to iCloud Drive, then load it on your other device.');
+        } catch (err) { setStatus('Export failed: ' + err.message); }
+      };
+
+      const importFromFile = (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid file');
+            setData((prev) => ({ ...prev, ...parsed }));
+            setStatus('Synced! All your reviews, stickers, photos & reading lists are loaded.');
+          } catch (err) { setStatus('Could not read that sync file.'); }
+        };
+        reader.readAsText(f);
+        e.target.value = '';
+      };
+
+      const copySyncCode = async () => {
+        try {
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+          await navigator.clipboard.writeText(encoded);
+          setStatus('Sync code copied!');
+        } catch (err) { setStatus('Too much photo data for a text code—use Save Sync File instead.'); }
+      };
+
+      const applySyncCode = () => {
+        if (!syncCode.trim()) return;
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(syncCode.trim()))));
+          setData((prev) => ({ ...prev, ...decoded }));
+          setSyncCode('');
+          setStatus('Synced from code!');
+        } catch (err) { setStatus('Invalid sync code.'); }
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm font-sans" onClick={onClose}>
+          <div className="w-full max-w-md rounded-2xl p-5 bg-[#140B11] border-2 border-[#E2C285] shadow-2xl space-y-4 text-xs text-[#F7EFE6]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-[#E2C285]/30 pb-2.5">
+              <div>
+                <h3 className="font-cinzel text-base text-[#E2C285] tracking-[0.14em] uppercase">☁️ Sync iPhone ↔ iPad</h3>
+                <p className="text-[11px] text-[#E0A8B4]">Move your Book Junk Journal between devices via iCloud Drive.</p>
+              </div>
+              <button type="button" onClick={onClose} className="w-7 h-7 rounded-full bg-[#7B1E32] border border-[#E2C285] text-white">✕</button>
+            </div>
+            <div className="space-y-2.5">
+              <div className="p-3 rounded-xl bg-[#1F1218] border border-[#5A3040] space-y-2">
+                <div className="font-cinzel text-[11px] text-[#E2C285] uppercase tracking-wider">1. Save to iCloud Drive (Best for Photos)</div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={exportToFile} className="flex-1 py-2 rounded-full bg-[#7B1E32] border border-[#E2C285] text-white font-semibold">⬆ Save Sync File</button>
+                  <button type="button" onClick={() => fileRef.current?.click()} className="flex-1 py-2 rounded-full bg-[#2B111C] border border-[#E2C285] text-[#E2C285] font-semibold">⬇ Load Sync File</button>
+                  <input ref={fileRef} type="file" accept="application/json,.json" onChange={importFromFile} className="hidden" />
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#1F1218] border border-[#5A3040] space-y-2">
+                <div className="font-cinzel text-[11px] text-[#E2C285] uppercase tracking-wider">2. Quick Sync Code</div>
+                <button type="button" onClick={copySyncCode} className="w-full py-1.5 rounded-full bg-[#2B111C] border border-[#E0A8B4]/50 text-[#F7EFE6]">📋 Copy Sync Code</button>
+                <div className="flex gap-1.5">
+                  <input type="text" value={syncCode} onChange={(e) => setSyncCode(e.target.value)} placeholder="Paste sync code…" className="flex-1 bg-[#0D080B] border border-[#5A3040] rounded px-2.5 py-1.5 text-[11px] text-[#F7EFE6]" />
+                  <button type="button" onClick={applySyncCode} className="px-3 py-1.5 rounded bg-[#E2C285] text-[#140B11] font-semibold">Apply</button>
+                </div>
+              </div>
+            </div>
+            {status && <div className="p-2.5 rounded-lg bg-[#2B111C] border border-[#E2C285]/60 text-[#E2C285] text-[11px] text-center">{status}</div>}
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------------- GLOBAL MARKUP BAR (Same rules as first app) ---------------- */
+    function GlobalEditBar({ activeTab, data, setData, open, setOpen, onOpenSync }) {
+      const [tool, setTool] = useState('themes');
+      const [inkColor, setInkColor] = useState('#E2C285');
+      const [inkSize, setInkSize] = useState(3);
+      const [isEraser, setIsEraser] = useState(false);
+      const [scribbleText, setScribbleText] = useState('');
+      const canvasRef = useRef(null);
+      const drawingRef = useRef(false);
+      const photoRef = useRef(null);
+      const [inkUndoStack, setInkUndoStack] = useState([]);
+
+      useEffect(() => {
+        if (!open || tool !== 'pencil' || !canvasRef.current) return;
+        const ctx = canvasRef.current.getContext('2d');
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        const saved = data.pageSketches?.[activeTab];
+        if (saved) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0);
+          img.src = saved;
+        }
+        setInkUndoStack([]);
+      }, [open, tool, activeTab]);
+
+      const getPt = (e) => {
+        const rect = canvasRef.current.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: (t.clientX - rect.left) * (canvasRef.current.width / rect.width), y: (t.clientY - rect.top) * (canvasRef.current.height / rect.height) };
+      };
+      const startInk = (e) => {
+        e.preventDefault();
+        setInkUndoStack((s) => [...s.slice(-19), canvasRef.current.toDataURL('image/png')]);
+        drawingRef.current = true;
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = inkColor; ctx.lineWidth = isEraser ? inkSize * 4 : inkSize;
+      };
+      const moveInk = (e) => {
+        if (!drawingRef.current) return;
+        e.preventDefault();
+        const ctx = canvasRef.current.getContext('2d');
+        const { x, y } = getPt(e); ctx.lineTo(x, y); ctx.stroke();
+      };
+      const endInk = () => {
+        if (!drawingRef.current) return;
+        drawingRef.current = false;
+        setData((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: canvasRef.current.toDataURL('image/png') } }));
+      };
+      const clearInk = () => {
+        setInkUndoStack((s) => [...s.slice(-19), canvasRef.current.toDataURL('image/png')]);
+        canvasRef.current.getContext('2d').clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        setData((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: '' } }));
+      };
+      const undoInk = () => {
+        if (!canvasRef.current || inkUndoStack.length === 0) return;
+        const prev = inkUndoStack[inkUndoStack.length - 1];
+        setInkUndoStack((s) => s.slice(0, -1));
+        const ctx = canvasRef.current.getContext('2d');
+        ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0);
+          setData((p) => ({ ...p, pageSketches: { ...(p.pageSketches || {}), [activeTab]: canvasRef.current.toDataURL('image/png') } }));
+        };
+        img.src = prev;
+      };
+      const addOverlayItem = (item) => setData((p) => ({ ...p, pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: [...(p.pageOverlays?.[activeTab] || []), item] } }));
+      const handlePhotoPick = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        addOverlayItem({ id: 'ov-' + Date.now(), kind: 'image', src: await compressImageFile(f, 800, 0.78), x: 40, y: 120, w: 180 });
+        e.target.value = '';
+      };
+
+      return (
+        <div className="mb-3 font-sans">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setOpen((v) => !v)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-cinzel tracking-[0.12em] uppercase border shadow-md transition ${
+                  open ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#180E14]/90 border-[#E2C285]/70 text-[#E2C285] hover:bg-[#2B111C]'
+                }`}>
+                {open ? '✕ Close Markup' : '✎ Markup / Draw / Annotate'}
+              </button>
+
+            </div>
+            <div className="text-[10px] tracking-[0.18em] uppercase text-[#E0A8B4]/80">{activeTab.replace('-', ' ')}</div>
+          </div>
+
+          {open && (
+            <div className="mt-2 rounded-xl p-3 bg-[#140B11]/95 border border-[#E2C285]/70 shadow-2xl space-y-2.5 text-xs">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {[
+                  { id: 'themes', label: '✨ Themes' },
+                  { id: 'colors', label: '🎨 Colors' },
+                  { id: 'fonts', label: 'Aa Fonts' },
+                  { id: 'stickers', label: '🥀 Stickers' },
+                  { id: 'pencil', label: '✏️ Apple Pencil' },
+                  { id: 'photos', label: '📷 Pictures' },
+                  { id: 'textbox', label: '▭ Text Box' },
+                  { id: 'shapes', label: '◇ Shapes' },
+                  { id: 'tabs', label: '⇅ Tabs' },
+                ].map((t) => (
+                  <button key={t.id} type="button" onClick={() => setTool(t.id)}
+                    className={`shrink-0 px-2.5 py-1 rounded-full border text-[11px] ${tool === t.id ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#1F1218] border-[#5A3040] text-[#E0A8B4]'}`}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {tool === 'themes' && (
+                <div className="flex flex-wrap gap-2">
+                  {THEME_PRESETS.map((th) => (
+                    <button key={th.id} type="button" onClick={() => setData((p) => ({ ...p, globalBg: th.bg, globalFont: th.font, globalFontColor: th.text }))}
+                      className="px-3 py-1.5 rounded-lg border border-[#E2C285]/50 flex items-center gap-2 text-[#F7EFE6]" style={{ backgroundColor: th.bg }}>
+                      <span className="w-3 h-3 rounded-full border border-white/40" style={{ backgroundColor: th.text }} />
+                      <span className="text-[11px]">{th.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tool === 'colors' && (
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[#E0A8B4]">Background:</span>
+                    {BG_PRESETS.map((c) => (
+                      <button key={c.hex} type="button" title={c.label} onClick={() => setData((p) => ({ ...p, globalBg: c.hex }))}
+                        className="w-5 h-5 rounded-full border border-white/40" style={{ backgroundColor: c.hex }} />
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[#E0A8B4]">Text:</span>
+                    {FONT_COLOR_PRESETS.map((c) => (
+                      <button key={c.hex} type="button" title={c.label} onClick={() => setData((p) => ({ ...p, globalFontColor: c.hex }))}
+                        className="w-5 h-5 rounded-full border border-white/40" style={{ backgroundColor: c.hex }} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tool === 'fonts' && (
+                <div className="flex flex-wrap gap-2">
+                  {FONT_OPTIONS.map((f) => (
+                    <button key={f.id} type="button" onClick={() => setData((p) => ({ ...p, globalFont: f.id }))}
+                      className={`px-3 py-1 rounded border text-xs ${data.globalFont === f.id ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#1F1218] border-[#5A3040] text-[#E0A8B4]'}`}
+                      style={{ fontFamily: f.css }}>{f.label}</button>
+                  ))}
+                </div>
+              )}
+
+              {tool === 'stickers' && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  {BOOK_STICKERS.map((s) => (
+                    <button key={s.id} type="button"
+                      onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: s.badge ? 'badge' : 'emoji', text: s.badge || s.char, x: 50, y: 120, size: s.badge ? 13 : 42 })}
+                      className="shrink-0 px-2 py-1 rounded bg-[#1F1218] border border-[#5A3040] hover:border-[#E2C285] text-[#F7EFE6] text-[11px] flex items-center gap-1">
+                      {s.char && <span>{s.char}</span>}<span>{s.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tool === 'pencil' && (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {['#E2C285', '#F7EFE6', '#E0A8B4', '#C84B66', '#7B1E32'].map((c) => (
+                      <button key={c} type="button" onClick={() => { setInkColor(c); setIsEraser(false); }}
+                        className={`w-5 h-5 rounded-full border ${!isEraser && inkColor === c ? 'border-white scale-110' : 'border-white/30'}`} style={{ backgroundColor: c }} />
+                    ))}
+                    <input type="range" min="1" max="12" value={inkSize} onChange={(e) => setInkSize(Number(e.target.value))} className="w-20 accent-[#E2C285]" />
+                    <button type="button" onClick={undoInk} disabled={inkUndoStack.length === 0} className="px-2 py-0.5 rounded border text-[11px] bg-[#1F1218] border-[#E2C285]/60 text-[#E2C285] disabled:opacity-30">↩ Undo</button>
+                    <button type="button" onClick={() => setIsEraser((v) => !v)} className={`px-2 py-0.5 rounded border text-[11px] ${isEraser ? 'bg-[#7B1E32] border-[#E2C285] text-white' : 'bg-[#1F1218] border-[#5A3040]'}`}>{isEraser ? 'Eraser ON' : 'Eraser'}</button>
+                    <button type="button" onClick={clearInk} className="px-2 py-0.5 rounded bg-[#1F1218] border border-[#7B1E32] text-[#F2B8C2] text-[11px]">Clear</button>
+                  </div>
+                  <canvas ref={canvasRef} width={800} height={220}
+                    onMouseDown={startInk} onMouseMove={moveInk} onMouseUp={endInk} onMouseLeave={endInk}
+                    onTouchStart={startInk} onTouchMove={moveInk} onTouchEnd={endInk}
+                    className="w-full h-44 rounded-lg border border-[#E2C285]/60 bg-[#0D080B] touch-none cursor-crosshair" />
+                </div>
+              )}
+
+              {tool === 'photos' && (
+                <div>
+                  <button type="button" onClick={() => photoRef.current?.click()} className="px-3.5 py-1.5 rounded-full bg-[#E2C285] text-[#1B0F17] font-semibold">📷 Add Picture to This Page</button>
+                  <input ref={photoRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
+                </div>
+              )}
+
+              {tool === 'textbox' && (
+                <button type="button" onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: 'textbox', text: 'Tap to edit text…', x: 50, y: 130, w: 220 })}
+                  className="px-3.5 py-1.5 rounded-full bg-[#7B1E32] border border-[#E2C285] text-white">+ Insert Floating Text Box</button>
+              )}
+
+              {tool === 'shapes' && (
+                <div className="flex flex-wrap gap-2">
+                  {SHAPE_PRESETS.map((sh) => (
+                    <button key={sh.id} type="button" onClick={() => addOverlayItem({ id: 'ov-' + Date.now(), kind: 'shape', shape: sh.id, x: 60, y: 130, w: 110, h: 110 })}
+                      className="px-3 py-1 rounded bg-[#1F1218] border border-[#5A3040] hover:border-[#E2C285] text-[#F7EFE6]">+ {sh.label}</button>
+                  ))}
+                </div>
+              )}
+
+              {tool === 'tabs' && (() => {
+                const defaultIds = ALL_TABS.map((t) => t.id);
+                const saved = Array.isArray(data.tabOrder) && data.tabOrder.length
+                  ? [...data.tabOrder.filter((id) => defaultIds.includes(id)), ...defaultIds.filter((id) => !data.tabOrder.includes(id))]
+                  : defaultIds;
+                const moveTab = (idx, dir) => {
+                  const target = idx + dir;
+                  if (target < 0 || target >= saved.length) return;
+                  const next = [...saved];
+                  [next[idx], next[target]] = [next[target], next[idx]];
+                  setData((p) => ({ ...p, tabOrder: next }));
+                };
+                return (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#E0A8B4]">Use <strong>▲ / ▼</strong> to reorder tabs & swipe order:</span>
+                      <button type="button" onClick={() => setData((p) => ({ ...p, tabOrder: [] }))}
+                        className="px-2 py-0.5 rounded bg-[#1F1218] border border-[#5A3040] text-[10px] text-[#E2C285]">Reset Order</button>
+                    </div>
+                    <div className="max-h-52 overflow-y-auto space-y-1 pr-1">
+                      {saved.map((id, idx) => {
+                        const tab = ALL_TABS.find((t) => t.id === id);
+                        if (!tab) return null;
+                        return (
+                          <div key={id} className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#1F1218] border border-[#5A3040]/70">
+                            <span className="text-xs text-[#F7EFE6] flex items-center gap-2">
+                              <span className="text-[10px] text-[#E0A8B4] w-4">{idx + 1}.</span>
+                              <span>{tab.icon}</span>
+                              <span className="font-cinzel text-[11px] uppercase">{tab.label}</span>
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" disabled={idx === 0} onClick={() => moveTab(idx, -1)} className="px-2 py-0.5 rounded bg-[#2B111C] border border-[#E2C285]/40 text-[#E2C285] disabled:opacity-25 text-[10px]">▲</button>
+                              <button type="button" disabled={idx === saved.length - 1} onClick={() => moveTab(idx, 1)} className="px-2 py-0.5 rounded bg-[#2B111C] border border-[#E2C285]/40 text-[#E2C285] disabled:opacity-25 text-[10px]">▼</button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function PageOverlays({ activeTab, data, setData, markupOpen }) {
+      const items = data.pageOverlays?.[activeTab] || [];
+      const [drag, setDrag] = useState(null);
+      if (!items.length) return null;
+
+      const upd = (id, patch) => setData((p) => ({
+        ...p,
+        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).map((it) => it.id === id ? { ...it, ...patch } : it) },
+      }));
+      const del = (id) => setData((p) => ({
+        ...p,
+        pageOverlays: { ...(p.pageOverlays || {}), [activeTab]: (p.pageOverlays?.[activeTab] || []).filter((it) => it.id !== id) },
+      }));
+      const onDown = (e, it) => {
+        e.stopPropagation();
+        const pt = e.touches ? e.touches[0] : e;
+        setDrag({ id: it.id, sx: pt.clientX, sy: pt.clientY, ox: it.x, oy: it.y });
+      };
+      const onMove = (e) => {
+        if (!drag) return;
+        const pt = e.touches ? e.touches[0] : e;
+        upd(drag.id, { x: Math.max(0, drag.ox + pt.clientX - drag.sx), y: Math.max(0, drag.oy + pt.clientY - drag.sy) });
+      };
+
+      return (
+        <div className="pointer-events-none fixed inset-0 z-30" onMouseMove={onMove} onMouseUp={() => setDrag(null)} onTouchMove={onMove} onTouchEnd={() => setDrag(null)}>
+          {items.map((it) => (
+            <div key={it.id}
+              onMouseDown={(e) => { if (markupOpen) onDown(e, it); }}
+              onTouchStart={(e) => { if (markupOpen) onDown(e, it); }}
+              className={`absolute ${markupOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              style={{ left: it.x, top: it.y, cursor: markupOpen ? 'grab' : 'default' }}>
+              {markupOpen && (
+                <button type="button" onClick={() => del(it.id)}
+                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#7B1E32] text-white text-[10px] border border-[#E2C285] shadow">✕</button>
+              )}
+              {it.kind === 'emoji' && <span style={{ fontSize: it.size || 42, lineHeight: 1 }}>{it.text}</span>}
+              {it.kind === 'badge' && <div className="px-3 py-1 rounded-lg bg-[#7B1E32] border border-[#E2C285] text-[#FAF6FC] font-cinzel text-xs shadow-lg">{it.text}</div>}
+              {it.kind === 'image' && <img src={it.src} alt="" style={{ width: it.w || 180, borderRadius: '8px', border: '2px solid #E2C285' }} />}
+              {it.kind === 'textbox' && (
+                <textarea value={it.text} readOnly={!markupOpen} onChange={(e) => upd(it.id, { text: e.target.value })}
+                  className="bg-[#140B11]/90 border border-[#E2C285] rounded-lg p-2 text-xs font-sans text-[#F7EFE6] shadow-lg" style={{ width: it.w || 220, height: 80 }} />
+              )}
+              {it.kind === 'shape' && (
+                <div style={{
+                  width: it.w || 110, height: it.h || 110, backgroundColor: 'rgba(123,30,50,0.45)', border: '2px solid #E2C285',
+                  borderRadius: it.shape === 'circle' ? '9999px' : it.shape === 'arch' ? '999px 999px 8px 8px' : it.shape === 'rounded' ? '18px' : '4px',
+                  transform: it.shape === 'diamond' ? 'rotate(45deg)' : 'none',
+                }} />
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function App() {
+      const [data, setData] = useState(loadData);
+      const [activeTab, setActiveTab] = useState('cover');
+      const [markupOpen, setMarkupOpen] = useState(false);
+      const [syncOpen, setSyncOpen] = useState(false);
+
+      useEffect(() => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      }, [data]);
+
+      useEffect(() => {
+        const onCloudUpdate = (e) => {
+          try {
+            const parsed = JSON.parse(e.detail);
+            if (parsed && typeof parsed === 'object') {
+              setData((prev) => ({ ...prev, ...parsed }));
+            }
+          } catch (err) {}
+        };
+        window.addEventListener('cloud-journal-update', onCloudUpdate);
+        return () => window.removeEventListener('cloud-journal-update', onCloudUpdate);
+      }, []);
+
+      const activeFontCss = (FONT_OPTIONS.find((f) => f.id === data.globalFont) || FONT_OPTIONS[0]).css;
+      const orderedTabs = useMemo(() => {
+        const defaultIds = ALL_TABS.map((t) => t.id);
+        const ids = Array.isArray(data.tabOrder) && data.tabOrder.length
+          ? [...data.tabOrder.filter((id) => defaultIds.includes(id)), ...defaultIds.filter((id) => !data.tabOrder.includes(id))]
+          : defaultIds;
+        return ids.map((id) => ALL_TABS.find((t) => t.id === id)).filter(Boolean);
+      }, [data.tabOrder]);
+
+      const currentTab = orderedTabs.find((t) => t.id === activeTab) || orderedTabs[0];
+      const currentIdx = orderedTabs.findIndex((t) => t.id === activeTab);
+      const touchStartRef = useRef(null);
+
+      const goPrevPage = () => { if (currentIdx > 0) setActiveTab(orderedTabs[currentIdx - 1].id); };
+      const goNextPage = () => { if (currentIdx < orderedTabs.length - 1) setActiveTab(orderedTabs[currentIdx + 1].id); };
+
+      const onSwipeStart = (e) => {
+        const tag = (e.target.tagName || '').toUpperCase();
+        if (['INPUT', 'TEXTAREA', 'SELECT', 'CANVAS', 'BUTTON'].includes(tag)) return;
+        const t = e.touches?.[0];
+        if (!t) return;
+        touchStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+      };
+      const onSwipeEnd = (e) => {
+        if (!touchStartRef.current) return;
+        const t = e.changedTouches?.[0];
+        if (!t) return;
+        const dx = t.clientX - touchStartRef.current.x;
+        const dy = t.clientY - touchStartRef.current.y;
+        const dt = Date.now() - touchStartRef.current.time;
+        touchStartRef.current = null;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 500) {
+          if (dx < 0) goNextPage();
+          else goPrevPage();
+        }
+      };
+
+      return (
+        <div className="min-h-screen flex relative" style={{ backgroundColor: data.globalBg || '#1B0F17', color: data.globalFontColor || '#F7EFE6', fontFamily: activeFontCss, fontSize: (data.globalFontSize || 16) + 'px' }}>
+          <div className="romantasy-starfield" aria-hidden="true" />
+          <PageOverlays activeTab={activeTab} data={data} setData={setData} markupOpen={markupOpen} />
+
+          <main onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd} className="relative z-10 flex-1 pr-11 pb-20 mx-auto w-full p-3 md:p-6 max-w-[1300px]">
+            <GlobalEditBar activeTab={activeTab} data={data} setData={setData} open={markupOpen} setOpen={setMarkupOpen} onOpenSync={() => setSyncOpen(true)} />
+            <SyncModal open={syncOpen} onClose={() => setSyncOpen(false)} data={data} setData={setData} />
+
+            {activeTab === 'cover' && <CoverView data={data} setData={setData} markupOpen={markupOpen} onOpenJournal={() => setActiveTab('era')} />}
+            {activeTab === 'era' && <EraView data={data} setData={setData} />}
+            {activeTab === 'goal' && <ReadingGoalView data={data} setData={setData} />}
+            {activeTab === 'library' && <LibraryView data={data} setData={setData} />}
+            {activeTab === 'tbr' && <TBRView data={data} setData={setData} />}
+            {activeTab === 'graveyard' && <GraveyardView data={data} setData={setData} />}
+            {activeTab === 'review' && <BookReviewView data={data} setData={setData} />}
+            {activeTab === 'fav-book' && <FavBookView data={data} setData={setData} />}
+            {activeTab === 'fav-char' && <FavCharacterView data={data} setData={setData} />}
+            {activeTab === 'fav-couple' && <FavCoupleView data={data} setData={setData} />}
+            {activeTab === 'red-flags' && <RedFlagsView data={data} setData={setData} />}
+            {activeTab === 'tropes' && <TropesView data={data} setData={setData} />}
+            {activeTab === 'made-me-cry' && <MadeMeCryView data={data} setData={setData} />}
+            {activeTab === 'bucket-list' && <BucketListView data={data} setData={setData} />}
+            {activeTab === 'spice-darkness' && <SpiceDarknessView data={data} setData={setData} />}
+            {activeTab === 'villains' && <VillainsView data={data} setData={setData} />}
+            {activeTab === 'coloring' && <ColoringView data={data} setData={setData} />}
+            {activeTab === 'studio' && <DesignStudioView data={data} setData={setData} />}
+            {activeTab === 'wrapped' && <WrappedView data={data} setData={setData} />}
+          </main>
+
+          <div className="fixed bottom-3 left-3 right-12 z-30 flex items-center justify-center pointer-events-none">
+            <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#140B11]/90 border border-[#E2C285]/60 shadow-xl font-sans text-[11px] text-[#E0A8B4]">
+              <button type="button" onClick={goPrevPage} disabled={currentIdx <= 0} className="px-2 py-0.5 rounded-full hover:bg-[#2B111C] disabled:opacity-30 text-[#E2C285]">‹ Prev</button>
+              <span className="px-2 text-[#F7EFE6] font-cinzel text-[10px] tracking-wider uppercase">{currentTab.icon} {currentTab.label} ({currentIdx + 1}/{orderedTabs.length})</span>
+              <button type="button" onClick={goNextPage} disabled={currentIdx >= orderedTabs.length - 1} className="px-2 py-0.5 rounded-full hover:bg-[#2B111C] disabled:opacity-30 text-[#E2C285]">Next ›</button>
+            </div>
+          </div>
+
+          <aside className="fixed right-0 top-0 bottom-0 z-40 w-9 bg-[#11080D]/95 border-l border-[#E2C285]/60 flex flex-col items-center py-2 overflow-y-auto gap-1 shadow-2xl">
+            {orderedTabs.map((t) => {
+              const active = activeTab === t.id;
+              return (
+                <button key={t.id} type="button" title={t.label} onClick={() => setActiveTab(t.id)}
+                  className={`smart-side-tab w-full py-2 text-[9px] font-cinzel tracking-[0.12em] uppercase flex items-center justify-center gap-0.5 border-y border-transparent ${
+                    active ? 'bg-[#7B1E32] text-[#FAF6FC] border-[#E2C285] font-semibold' : 'text-[#E0A8B4] hover:bg-[#2B111C] hover:text-[#E2C285]'
+                  }`}>
+                  <span>{t.icon}</span><span>{t.label}</span>
+                </button>
+              );
+            })}
+          </aside>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+
+  <!-- Automatic Firebase Cloud Sync (iPhone <-> iPad) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDpjtOtY7W47wq7VNw3KlorvJGQrMJNEL8",
+      authDomain: "project-1b02b.firebaseapp.com",
+      projectId: "project-1b02b",
+      storageBucket: "project-1b02b.firebasestorage.app",
+      messagingSenderId: "718650874235",
+      appId: "1:718650874235:web:c72390a827bd1bbe1345de",
+      measurementId: "G-RB5Q2R200T"
+    };
+
+    const STORAGE_KEY = "dark_romance_book_junk_journal_v1";
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const syncDocRef = doc(db, "journals", "morally-gray-main");
+
+    let applyingRemote = false;
+    let saveTimer = null;
+    let lastSyncedJson = localStorage.getItem(STORAGE_KEY) || "";
+
+    function setCloudStatus(text) {
+      let badge = document.getElementById("cloud-sync-status");
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "cloud-sync-status";
+        badge.style.cssText = "position:fixed;left:12px;top:12px;z-index:60;padding:4px 10px;border-radius:999px;background:rgba(20,11,17,0.92);border:1px solid rgba(226,194,133,0.65);color:#E2C285;font-family:Inter,sans-serif;font-size:10px;letter-spacing:0.08em;pointer-events:none;";
+        document.body.appendChild(badge);
+      }
+      badge.textContent = text;
+    }
+
+    // Listen for real-time updates from other devices (iPhone <-> iPad)
+    onSnapshot(syncDocRef, (snap) => {
+      if (!snap.exists()) {
+        setCloudStatus("☁ Cloud Ready");
+        return;
+      }
+      const remote = snap.data();
+      if (!remote || typeof remote.payload !== "string") return;
+      if (remote.payload === lastSyncedJson) {
+        setCloudStatus("☁ Synced");
+        return;
+      }
+      applyingRemote = true;
+      lastSyncedJson = remote.payload;
+      try {
+        localStorage.setItem(STORAGE_KEY, remote.payload);
+        window.dispatchEvent(new CustomEvent("cloud-journal-update", { detail: remote.payload }));
+        setCloudStatus("☁ Synced");
+      } finally {
+        setTimeout(() => { applyingRemote = false; }, 120);
+      }
+    }, (err) => {
+      console.warn("Firestore sync listener:", err);
+      setCloudStatus("☁ Offline / Local");
+    });
+
+    // Debounced auto-push whenever localStorage is written by the app
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(key, value) {
+      origSetItem(key, value);
+      if (key === STORAGE_KEY && !applyingRemote && value !== lastSyncedJson) {
+        setCloudStatus("☁ Saving…");
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+          try {
+            await setDoc(syncDocRef, {
+              payload: value,
+              updatedAt: Date.now(),
+              app: "MORALLY-GRAY-"
+            }, { merge: true });
+            lastSyncedJson = value;
+            setCloudStatus("☁ Synced");
+          } catch (err) {
+            console.warn("Firestore push error:", err);
+            setCloudStatus("☁ Save Pending");
+          }
+        }, 1200);
+      }
+    };
+  </script>
+
+</body>
+</html>
