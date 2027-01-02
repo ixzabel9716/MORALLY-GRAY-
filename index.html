@@ -511,7 +511,8 @@
 
       const toggleTrope = (trope) => {
         const currentNotes = state.notesByTab?.tropes || '';
-        const lines = currentNotes.split(/?
+        const lines = currentNotes.split(/
+?
 /).map((s) => s.trim()).filter(Boolean);
         const exists = lines.includes(trope);
         const nextLines = exists ? lines.filter((l) => l !== trope) : [...lines, trope];
@@ -815,7 +816,8 @@
                   {activeTab === 'tropes' && (
                     <div className="flex flex-wrap gap-2 font-sans text-xs">
                       {(state.tropes || []).map((t) => {
-                        const active = (state.notesByTab?.tropes || '').split(/?
+                        const active = (state.notesByTab?.tropes || '').split(/
+?
 /).map((s) => s.trim()).includes(t);
                         return (
                           <button
